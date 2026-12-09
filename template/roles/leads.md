@@ -2,6 +2,7 @@
 role: leads
 title: Leads and sales
 suggested_name: Tom
+tabs: [Leads, Messages]   # sections of this teammate in the HQ; a work file's `kind:` picks its tab
 fits: [service, ecom]
 ---
 

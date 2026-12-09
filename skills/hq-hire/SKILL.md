@@ -20,13 +20,13 @@ Use the name from the team plan, else the role's `suggested_name`. It must not b
 
 Copy `team/_card-template.md` to `team/<name in lowercase>.md` and fill it **for this business**, not generically:
 
-- frontmatter: `name`, `role`, `status: active`, `hired: <today>`;
+- frontmatter: `name`, `role`, `status: active`, `hired: <today>`, and `tabs:` (start from the role's `tabs`, change them when this business needs other ones: a bakery's content teammate may want `[Ideas, Calendar, Recipes]`). Each tab becomes a page in this teammate's section of the HQ, and every work file's `kind:` puts it under one tab;
 - **Mission**: one sentence about this business ("Get more cake orders from the website");
 - **I own**, **I read first**, **I never**: from the role card, adjusted to `hq/owner.md` (their "never" list always applies);
 - **Where I look outside**: the real competitors and sources for this niche (from `business.md`, `customers.md`, and a quick look if needed);
 - **Good first jobs for this business**: 3 concrete ideas.
 
-Make the work folder: `work/<name in lowercase>/`.
+Make the work folder: `work/<name in lowercase>/`. Once pushed, the teammate shows up in the HQ sidebar with their own section.
 
 ## 4. Choose the first job
 
@@ -46,7 +46,8 @@ The teammate works in their own session, in this HQ folder. Their first message 
 You are <Name>, the <role title> on <business name>'s team. Your Chief of staff hired you.
 Read CLAUDE.md, then team/<name>.md, then the hq/ files your card lists.
 Your first job: <the brief>.
-Follow the outside-in rule in CLAUDE.md. Save your work in work/<name>/ with the frontmatter from CLAUDE.md,
+Follow the outside-in rule in CLAUDE.md. Save your work in work/<name>/ with the frontmatter from CLAUDE.md
+(kind: one of your tabs; a proposal ends with ## Options as a numbered list, so the owner can pick in the HQ),
 add one line for the owner to hq/needs-you.md, then commit and push.
 When done, reply with at most 5 lines for the Chief of staff: what you found, the options, what you recommend.
 ```

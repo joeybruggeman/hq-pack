@@ -2,6 +2,7 @@
 role: support
 title: Support
 suggested_name: Eva
+tabs: [Replies, FAQ]   # sections of this teammate in the HQ; a work file's `kind:` picks its tab
 fits: [ecom, service]
 ---
 

@@ -2,6 +2,7 @@
 role: video
 title: Video
 suggested_name: Jules
+tabs: [Scripts, Edits]   # sections of this teammate in the HQ; a work file's `kind:` picks its tab
 fits: [ecom, service]
 ---
 

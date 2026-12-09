@@ -2,6 +2,7 @@
 role: creators
 title: Creators
 suggested_name: Noor
+tabs: [Creators, Briefs]   # sections of this teammate in the HQ; a work file's `kind:` picks its tab
 fits: [ecom]
 ---
 

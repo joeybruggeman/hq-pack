@@ -1,6 +1,6 @@
 ---
 name: hq-install
-description: Installs a business owner's own HQ on day one, from an empty folder to an online home screen on their phone with a first teammate at work. The session that runs it becomes the owner's Chief of staff. Reads their website, asks a few questions, fills the base files, puts the HQ online with GitHub and Vercel (driven by the command line, the owner only clicks approvals), proposes a team of named Claude teammates and hires the first one. TRIGGER when the owner says "install my HQ", "set up my HQ", "continue my install", or pastes the HQ install message.
+description: Installs a business owner's own HQ on day one, from an empty folder to an online home screen on their phone with a first teammate at work. The session that runs it becomes the owner's Chief of staff. Reads their website, asks a few questions, fills the base files, puts the HQ app online with GitHub, Vercel and a small database for its buttons (driven by the command line, the owner only clicks approvals), proposes a team of named Claude teammates and hires the first one. TRIGGER when the owner says "install my HQ", "set up my HQ", "continue my install", or pastes the HQ install message.
 ---
 
 # Install an HQ
@@ -94,11 +94,13 @@ Say: "Now we put your HQ online, behind a password, so it is on your phone. Two 
 6. **Private repo.** Make a short slug from the business name (lowercase, letters and hyphens, e.g. `bloom-bakery`). Then in the HQ:
    `git add -A && git commit -m "My HQ" && gh repo create <slug>-hq --private --source . --remote origin --push`
 7. **Vercel project.** `npx --yes vercel@54.14.2 project add <slug>-hq`, then `npx --yes vercel@54.14.2 link --yes --project <slug>-hq`, then add the password (read it from `.env.local`, never type it in the command): `grep '^HQ_PASSWORD=' .env.local | cut -d= -f2- | tr -d '\n' | npx --yes vercel@54.14.2 env add HQ_PASSWORD production --yes`. If the project name is taken, add a short suffix (`<slug>-hq-2`).
+   **The HQ buttons (database).** Say: "Now the database behind your HQ buttons, so you can tick, pick and ask from your phone." Run `npx --yes vercel@54.14.2 integration add neon --name <slug>-hq-db`. The first time it may open the browser to accept Neon's terms (free plan): tell them the one button to click, wait for "done", run it again. Then `npx --yes vercel@54.14.2 env pull .env.development.local` (never into `.env.local`). If it keeps failing, go on without it: the HQ works read-only and says "Buttons off"; come back to it with `hq-update` part C.
 8. **Auto deploy.** `npx --yes vercel@54.14.2 git connect`. If it says Vercel has no access to the repo: open https://github.com/apps/vercel/installations/new , tell them to pick their account and click **Install** (all repositories is fine), wait for "done", run it again.
 9. **Deploy.** `npx --yes vercel@54.14.2 deploy --prod --yes`. Their address is `https://<slug>-hq.vercel.app` (check the output; use the production alias it prints).
 10. **Check it.** `curl -s -o /dev/null -w "%{http_code}" https://<address>/login` must give 200. If every page gives 500 with `MIDDLEWARE_INVOCATION_FAILED`, Vercel did not see it is a Next.js site: check `vercel.json` (with `"framework": "nextjs"`) is in the HQ, commit, push, wait a minute, check again.
    From now on every push updates the HQ by itself in about a minute. Check after that minute, not right away.
-11. Send the link: "Your HQ is live: <link>. Open it on your phone, log in, then tap Share and **Add to Home Screen**."
+11. Check the live HQ says **Buttons on** at the bottom of the menu (ask the owner to look after logging in).
+12. Send the link: "Your HQ is live: <link>. Open it on your phone, log in, then tap Share and **Add to Home Screen**. The menu has Today, your Brand, a place per teammate, the Library and the Log."
 
 Day one is not done until this works. If it fails, the HQ still works on this computer (`npm run dev`, then http://localhost:3333) so the session can go on, but come back to this step before the end.
 
@@ -129,4 +131,4 @@ The first job must:
 - Commit and push everything (`git add -A && git commit -m "First hire" && git push`). Check the live HQ shows the new work (wait a minute, then load the home page and look for the work title).
 - Write `step 9 done` in `.hq-install`.
 - Close with at most 6 lines: the HQ link, who is on the team, what the first teammate made, what waits for them, and: "Post a screenshot of your HQ and your first result in the group."
-- Tell them how to work from now on: "Open a session in this folder any time and talk to me. I am your Chief of staff."
+- Tell them how to work from now on: "Tick, pick and ask in your HQ any time, also on your phone. Open a session in this folder and talk to me: I pick up everything you clicked and hand it to the team."

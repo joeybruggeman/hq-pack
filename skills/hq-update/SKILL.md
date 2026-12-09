@@ -1,6 +1,6 @@
 ---
 name: hq-update
-description: Keeps an owner's HQ up to date. Two jobs: put the latest changes online (commit, push, check the live home screen), and pull a new version of the HQ pack without touching the owner's own data. TRIGGER when the owner says "update my HQ", "put it online", "my HQ does not show X", "get the latest HQ version", or after any change in hq/, team/ or work/.
+description: Keeps an owner's HQ up to date. Two jobs: put the latest changes online (commit, push, check the live home screen), and pull a new version of the HQ pack without touching the owner's own data. Also turns on the HQ buttons (the database). TRIGGER when the owner says "update my HQ", "turn on my HQ buttons", "put it online", "my HQ does not show X", "get the latest HQ version", or after any change in hq/, team/ or work/.
 ---
 
 # Update the HQ
@@ -23,13 +23,19 @@ To undo: `git revert <commit>` and push (preferred), or `npx --yes vercel@54.14.
 2. Compare `~/.hq-pack/VERSION` with `.hq-version`. If equal, say "You have the latest version" and stop.
 3. Copy the skills: every folder in `~/.hq-pack/skills` to `~/.claude/skills` (replace).
 4. Copy **only pack-owned files** from `~/.hq-pack/template` into the HQ (replace):
-   `CLAUDE.md`, `roles/`, `app/`, `lib/`, `middleware.js`, `next.config.mjs`, `vercel.json`, `jsconfig.json`, `package.json`, `package-lock.json`, `.gitignore`, `team/_card-template.md`.
+   `CLAUDE.md`, `roles/`, `app/`, `lib/`, `components/`, `scripts/`, `middleware.js`, `next.config.mjs`, `vercel.json`, `jsconfig.json`, `package.json`, `package-lock.json`, `.gitignore`, `team/_card-template.md`.
    **Never** touch: `hq/`, `team/` (other than `_card-template.md`), `work/`, `public/brand/`, `public/files/`, `.env.local`.
 5. If the template has new files in `hq/` that the HQ lacks, copy those (new files only, never overwrite).
 6. `npm install`, `npm run build`. If the build fails, put the old files back (`git checkout -- .`) and tell the owner in one line that the update waits.
 7. Copy the new VERSION into `.hq-version`, then do part A to put it online.
 8. Tell the owner in at most 3 lines what is new (read `~/.hq-pack/CHANGELOG.md`).
 
-## C. Add the database (only when a block needs live data)
+## C. Turn on the HQ buttons (the database)
 
-Not part of day one. When a block needs it: `npx --yes vercel@54.14.2 install neon`. It may open the browser once to accept Neon's terms: open it, tell the owner which button to click, wait for "done". Then `npx --yes vercel@54.14.2 env pull .env.development.local` to get the connection on this computer (never pull into `.env.local`, it holds the HQ password).
+Part of day one since pack 1.1 (hq-install step 6). For an HQ from before, or when the sidebar says "Buttons off" (trigger: "turn on my HQ buttons"):
+
+1. `npx --yes vercel@54.14.2 integration add neon --name <slug>-hq-db`. The first time on a Vercel account it may open the browser to accept Neon's terms: tell the owner which button to click, wait for "done", run it again.
+2. `npx --yes vercel@54.14.2 env pull .env.development.local` so `npm run sync` works on this computer (never pull into `.env.local`, it holds the HQ password).
+3. Redeploy (`npx --yes vercel@54.14.2 deploy --prod --yes`), wait a minute, and check the sidebar of the live HQ says "Buttons on".
+
+The table is made by the app on first use. Clicks stay in the database; `npm run sync` writes them into the files.

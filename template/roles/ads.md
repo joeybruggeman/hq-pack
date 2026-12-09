@@ -2,6 +2,7 @@
 role: ads
 title: Ads
 suggested_name: Nina
+tabs: [Angles, Hooks, Statics]   # sections of this teammate in the HQ; a work file's `kind:` picks its tab
 fits: [ecom, service]
 ---
 

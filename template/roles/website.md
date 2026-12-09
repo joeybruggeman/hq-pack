@@ -2,6 +2,7 @@
 role: website
 title: Website
 suggested_name: Mark
+tabs: [Proposals, Pages]   # sections of this teammate in the HQ; a work file's `kind:` picks its tab
 fits: [ecom, service]
 ---
 

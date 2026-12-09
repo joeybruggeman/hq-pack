@@ -2,6 +2,7 @@
 role: content
 title: Content
 suggested_name: Lou
+tabs: [Ideas, Calendar, Posts]   # sections of this teammate in the HQ; a work file's `kind:` picks its tab
 fits: [ecom, service]
 ---
 

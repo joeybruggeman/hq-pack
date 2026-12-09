@@ -3,6 +3,7 @@ name: ""          # a person name, e.g. Mark
 role: ""          # matches a file in roles/, e.g. website
 status: active
 hired: ""         # YYYY-MM-DD
+tabs: []          # their sections in the HQ, e.g. [Proposals, Pages]. Empty: the role's tabs
 session: ""       # session id, if the Claude app gives one
 ---
 

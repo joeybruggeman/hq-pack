@@ -2,6 +2,7 @@
 role: email
 title: Email
 suggested_name: Iris
+tabs: [Flows, Campaigns]   # sections of this teammate in the HQ; a work file's `kind:` picks its tab
 fits: [ecom, service]
 ---
 

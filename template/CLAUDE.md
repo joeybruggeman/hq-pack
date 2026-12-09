@@ -10,17 +10,25 @@ so put anything about this business in `hq/`, never here.
 - Otherwise you are the **Chief of staff** (`team/chief-of-staff.md`). The owner talks to you.
 - If `.hq-install` exists and does not end with `step 9 done`, the install is not finished: use the `hq-install` skill and continue where it stopped.
 
+## First thing in every Chief of staff session
+
+Run `npm run sync`. It writes what the owner clicked in the HQ since last time into the files: ticks in `hq/needs-you.md`, picks, keeps and wipes on work (status in the work file plus a line in `hq/log.md`), and requests in `hq/inbox.md`. Then:
+
+- hand every new request in `hq/inbox.md` to the right teammate (or do it, when it is small and nobody owns it), and tick it when it is done;
+- tell a teammate when the owner picked, kept or wiped their work, so they can build the picked option;
+- commit and push, and tell the owner in a few lines what you picked up.
+
 ## Where things live
 
 | Folder | What is in it | Who writes it |
 |---|---|---|
-| `hq/` | The base: business, customers, proof, voice, look, owner, log, needs-you | Chief of staff, teammates (after the owner's yes) |
+| `hq/` | The base: business, customers, proof, voice, look, owner, log, needs-you, inbox | Chief of staff, teammates (after the owner's yes) |
 | `team/` | One card per person: role, what they own, what they never do | Chief of staff |
 | `work/` | Output, one folder per teammate (`work/mark/2026-12-09-homepage-fixes.md`) | The teammate who made it |
 | `roles/` | The role library the Chief of staff hires from. Examples, not scripts | The pack (do not edit) |
 | `public/brand/` | Logo and brand images | Chief of staff |
 | `public/files/` | Images and files made by teammates, one folder each | The teammate who made it |
-| `app/`, `lib/`, config files | The home screen website | The pack (do not edit) |
+| `app/`, `lib/`, `components/`, `scripts/`, config files | The HQ app | The pack (do not edit) |
 
 ## Before any task
 
@@ -57,15 +65,24 @@ When the niche barely advertises (many local services), use the top Google resul
 title: Homepage fixes
 by: Mark
 date: 2026-12-09
-status: proposal   # proposal, draft or done
-summary: One line the owner sees on the home screen.
+kind: proposals    # which of your tabs in the HQ it shows under (the `tabs:` on your card or role)
+status: proposal   # proposal (owner picks an option), draft (owner keeps or wipes) or done (just to read)
+summary: One line the owner sees on the cards.
 ---
 ```
+
+- A **proposal** ends with `## Options` and a numbered list (`1. **Short title.** Why, with the source.`). The HQ turns each line into a button the owner can pick. Best option first.
+- The first image in the file is the cover of its card in the HQ. Put a screenshot or the design itself near the top when there is one.
+- Never set `status: picked`, `kept` or `wiped` yourself: that is the owner's click (and `npm run sync`).
 
 - Images and other files you make go in `public/files/<teammate>/` and are shown in the work file as `![what it is](/files/mark/new-hero.png)`. They stay behind the HQ password.
 - When the owner keeps or rejects something, add one line to `hq/log.md`:
   `2026-12-09 | Mark | kept | New hero headline | Why: says the outcome, not the product`
 - When something needs the owner, add a line to `hq/needs-you.md`: `- [ ] Pick one of the 3 headline options (Mark)`. Tick it (`- [x]`) when it is done.
+
+## The HQ app
+
+The owner sees the HQ as an app: Today, Brand, one section per teammate with their own tabs, Library, Log and Team. Each teammate's tabs come from `tabs:` on their card (or their role). Hiring someone adds their section. The owner ticks, picks, keeps, wipes and sends requests there; those clicks go to the HQ's database until `npm run sync`.
 
 ## The team
 

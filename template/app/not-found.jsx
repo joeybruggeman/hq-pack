@@ -1,9 +1,9 @@
 import Link from "next/link";
 export default function NotFound() {
   return (
-    <div className="doc">
+    <div className="login">
       <h1>Not here</h1>
-      <p className="empty" style={{ marginTop: 12 }}>This page does not exist (yet). <Link href="/">Back to HQ</Link></p>
+      <p className="muted" style={{ marginTop: 12 }}>This page does not exist (yet). <Link href="/">Back to your HQ</Link></p>
     </div>
   );
 }
