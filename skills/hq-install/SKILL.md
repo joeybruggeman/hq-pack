@@ -47,7 +47,7 @@ Run `bash ~/.hq-pack/tools/check.sh`.
 
 **Ask first:** "What is your website?" (If they have none, ask for an Instagram or a short description and skip the reading.)
 
-**Read before asking anything else.** Open the homepage, the main product or service pages, the about page, and any reviews. Use the built-in browser when the site needs scrolling or loads slowly. Find:
+**Read before asking anything else.** Open the homepage, the main product or service pages, the about page, and any reviews. Use the built-in browser: many shops block plain downloads (a Shopify store answered nothing to a direct download in testing, but worked fine in the browser). On a Shopify store, run `fetch('/products.json?limit=50').then(r => r.json())` in the browser page to get every product and price at once. Find:
 
 - name, tagline, what they sell, prices, how they sell;
 - reviews, word for word, with where they came from;
@@ -87,6 +87,8 @@ Say: "Now we put your HQ online, behind a password, so it is on your phone. Two 
 1. **GitHub account.** "Make a free GitHub account here: https://github.com/signup . Tell me when you are in." (Skip if they have one.)
 2. **Vercel account.** "Now go to https://vercel.com/signup , choose Hobby, and click **Continue with GitHub**. Tell me when you see your Vercel home page."
 3. **Connect GitHub on this computer.** Run `gh auth login --web --hostname github.com --git-protocol https`. It shows a one-time code and opens the browser. Tell them the code in one line and to click Authorize. Then `gh auth setup-git`.
+   Then, in the HQ, set the commit identity to their GitHub account (Vercel blocks deploys from commits it cannot link to the account, and a fresh computer signs commits with its own name):
+   `git config user.name "$(gh api user --jq '.name // .login')" && git config user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"`
 4. **Connect Vercel on this computer.** Run `npx --yes vercel@54.14.2 login`. It opens the browser; tell them to click Confirm (or log in with GitHub). Wait for "done".
 5. **Password.** Ask: "Pick a password for your HQ (at least 8 characters). Only you need it." Do not repeat it. Write it to `<HQ>/.env.local` as `HQ_PASSWORD=...`.
 6. **Private repo.** Make a short slug from the business name (lowercase, letters and hyphens, e.g. `bloom-bakery`). Then in the HQ:
@@ -94,7 +96,8 @@ Say: "Now we put your HQ online, behind a password, so it is on your phone. Two 
 7. **Vercel project.** `npx --yes vercel@54.14.2 project add <slug>-hq`, then `npx --yes vercel@54.14.2 link --yes --project <slug>-hq`, then add the password (read it from `.env.local`, never type it in the command): `grep '^HQ_PASSWORD=' .env.local | cut -d= -f2- | tr -d '\n' | npx --yes vercel@54.14.2 env add HQ_PASSWORD production --yes`. If the project name is taken, add a short suffix (`<slug>-hq-2`).
 8. **Auto deploy.** `npx --yes vercel@54.14.2 git connect`. If it says Vercel has no access to the repo: open https://github.com/apps/vercel/installations/new , tell them to pick their account and click **Install** (all repositories is fine), wait for "done", run it again.
 9. **Deploy.** `npx --yes vercel@54.14.2 deploy --prod --yes`. Their address is `https://<slug>-hq.vercel.app` (check the output; use the production alias it prints).
-10. **Check it.** `curl -s -o /dev/null -w "%{http_code}" https://<address>/login` must give 200.
+10. **Check it.** `curl -s -o /dev/null -w "%{http_code}" https://<address>/login` must give 200. If every page gives 500 with `MIDDLEWARE_INVOCATION_FAILED`, Vercel did not see it is a Next.js site: check `vercel.json` (with `"framework": "nextjs"`) is in the HQ, commit, push, wait a minute, check again.
+   From now on every push updates the HQ by itself in about a minute. Check after that minute, not right away.
 11. Send the link: "Your HQ is live: <link>. Open it on your phone, log in, then tap Share and **Add to Home Screen**."
 
 Day one is not done until this works. If it fails, the HQ still works on this computer (`npm run dev`, then http://localhost:3333) so the session can go on, but come back to this step before the end.
