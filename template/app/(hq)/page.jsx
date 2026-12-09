@@ -3,6 +3,9 @@ import { hqState } from "@/lib/db";
 import { brand, teammates, chief, needsYou, workFiles, withDecisions, requests, daysAgo, fmtDate } from "@/lib/hq";
 import { PageHead, NeedsList, AskForm, WorkGrid, Empty, Avatar, StatusPill } from "@/components/ui";
 import { Icon } from "@/components/Icon";
+import { numbers, market } from "@/lib/data";
+import { Kpis, Notes, Updated } from "@/components/numbers";
+import { Bars } from "@/components/Bars";
 
 export const metadata = { title: "Today" };
 
@@ -18,6 +21,8 @@ export default async function Today() {
   const week = work.filter((w) => daysAgo(w.date) <= 7);
   const kept = work.filter((w) => ["kept", "picked"].includes(w.status));
   const reqs = requests(state).filter((r) => r.status !== "done");
+  const n = numbers();
+  const m = market();
   const day = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
   const stats = [
@@ -31,14 +36,30 @@ export default async function Today() {
     <div className="stack">
       <PageHead eyebrow={day} title={b.owner ? `Hi ${b.owner}` : "Today"} sub={`What your team did, and what waits for you at ${b.name}.`} />
 
-      <div className="stats">
-        {stats.map((s) => (
-          <Link key={s.label} href={s.href} className={`stat${s.hot ? " hot" : ""}`}>
-            <span className="eyebrow">{s.label}</span>
-            <span className="statn">{s.value}</span>
-          </Link>
-        ))}
-      </div>
+      {n ? (
+        <>
+          <Kpis n={n} />
+          <div className="cols">
+            <section className="panel">
+              <div className="panel-head">
+                <h2>Sales per day</h2>
+                <Link href="/numbers" className="more">Numbers <Icon name="arrow" size={14} /></Link>
+              </div>
+              <Bars days={n.shop?.days} label="Sales per day" />
+            </section>
+            <Notes notes={n.notes} title="What changed" />
+          </div>
+        </>
+      ) : (
+        <div className="stats">
+          {stats.map((s) => (
+            <Link key={s.label} href={s.href} className={`stat${s.hot ? " hot" : ""}`}>
+              <span className="eyebrow">{s.label}</span>
+              <span className="statn">{s.value}</span>
+            </Link>
+          ))}
+        </div>
+      )}
 
       <div className="cols">
         <div className="stack">
@@ -106,6 +127,8 @@ export default async function Today() {
         </div>
       </div>
 
+      {m?.takeaways?.length ? <Notes notes={m.takeaways.slice(0, 3)} title="From your market" more={{ href: "/market", label: "Market" }} /> : null}
+
       <section>
         <div className="panel-head bare">
           <h2>Latest from the team</h2>
@@ -113,6 +136,7 @@ export default async function Today() {
         </div>
         {work.length ? <WorkGrid items={work.slice(0, 6)} /> : <Empty icon="folder" title="Nothing yet">Work from your teammates lands here.</Empty>}
       </section>
+      {n ? <Updated when={n.updated} sources="your shop and ads" /> : null}
     </div>
   );
 }

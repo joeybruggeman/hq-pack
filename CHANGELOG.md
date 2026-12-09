@@ -2,7 +2,11 @@
 
 ## 1.1.0 (December 2026)
 
-The HQ is now an app, not a page:
+The HQ is now an app, not a page, and it opens on what the owner did not know:
+
+- **Numbers:** Today and a Numbers section show their own sales, orders, ad spend and cost per order, with what changed. Read through Claude's official Shopify and Meta Ads connectors (no pasted keys), written to `data/numbers.json` by the new `hq-numbers` skill, refreshed daily.
+- **Market:** competitors, their longest-running ads (from the Meta Ad Library), their pages and their reviews, with takeaways. Researched in the background during the install.
+- Brand moves to the back as "Brand book": it is what the team knows, not what the owner needs to read.
 
 - Sidebar with Today, Brand, one section per teammate, Library, Log and Team. Hiring someone adds their section, with their own tabs (from `tabs:` on the role or card).
 - Buttons: tick "Needs you", pick an option or keep or wipe a piece of work (with a reason), send a request to the team, ask to hire someone. Works on the phone.

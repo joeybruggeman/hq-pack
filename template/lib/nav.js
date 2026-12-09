@@ -18,7 +18,10 @@ export function navSections(state) {
     badge: waitingWork.filter((w) => w.who === p.slug).length,
     tabs: [
       { href: `/t/${p.slug}`, label: "Overview", exact: true },
-      ...p.tabs.map((t) => ({ href: `/t/${p.slug}/${t.key}`, label: t.label })),
+      // Only tabs with something in them; work without a kind counts for the first tab
+      ...p.tabs
+        .filter((t, i) => work.some((w) => w.who === p.slug && (w.kind === t.key || (i === 0 && !w.kind))))
+        .map((t) => ({ href: `/t/${p.slug}/${t.key}`, label: t.label })),
       { href: `/t/${p.slug}/card`, label: "Card" },
     ],
   }));
@@ -40,12 +43,27 @@ export function navSections(state) {
         ],
       },
       {
-        key: "brand",
-        label: "Brand",
-        icon: "palette",
-        href: "/brand/business",
-        match: ["/brand"],
-        tabs: BRAND_TABS.map((t) => ({ href: `/brand/${t.key}`, label: t.label })),
+        key: "numbers",
+        label: "Numbers",
+        icon: "chart",
+        href: "/numbers",
+        match: ["/numbers"],
+        tabs: [
+          { href: "/numbers", label: "Shop", exact: true },
+          { href: "/numbers/ads", label: "Ads" },
+        ],
+      },
+      {
+        key: "market",
+        label: "Market",
+        icon: "search",
+        href: "/market",
+        match: ["/market"],
+        tabs: [
+          { href: "/market", label: "Competitors", exact: true },
+          { href: "/market/ads", label: "Ads that last" },
+          { href: "/market/reviews", label: "Their reviews" },
+        ],
       },
     ],
     people,
@@ -60,6 +78,14 @@ export function navSections(state) {
           { href: "/library", label: "All work", exact: true },
           { href: "/library/files", label: "Images" },
         ],
+      },
+      {
+        key: "brand",
+        label: "Brand book",
+        icon: "palette",
+        href: "/brand/business",
+        match: ["/brand"],
+        tabs: BRAND_TABS.map((t) => ({ href: `/brand/${t.key}`, label: t.label })),
       },
       { key: "log", label: "Log", icon: "list", href: "/log", match: ["/log"], tabs: [] },
       {

@@ -12,7 +12,7 @@ so put anything about this business in `hq/`, never here.
 
 ## First thing in every Chief of staff session
 
-Run `npm run sync`. It writes what the owner clicked in the HQ since last time into the files: ticks in `hq/needs-you.md`, picks, keeps and wipes on work (status in the work file plus a line in `hq/log.md`), and requests in `hq/inbox.md`. Then:
+Run `npm run sync`, and refresh the numbers with the `hq-numbers` skill when `data/numbers.json` is older than a day. The sync writes what the owner clicked in the HQ since last time into the files: ticks in `hq/needs-you.md`, picks, keeps and wipes on work (status in the work file plus a line in `hq/log.md`), and requests in `hq/inbox.md`. Then:
 
 - hand every new request in `hq/inbox.md` to the right teammate (or do it, when it is small and nobody owns it), and tick it when it is done;
 - tell a teammate when the owner picked, kept or wiped their work, so they can build the picked option;
@@ -25,6 +25,7 @@ Run `npm run sync`. It writes what the owner clicked in the HQ since last time i
 | `hq/` | The base: business, customers, proof, voice, look, owner, log, needs-you, inbox | Chief of staff, teammates (after the owner's yes) |
 | `team/` | One card per person: role, what they own, what they never do | Chief of staff |
 | `work/` | Output, one folder per teammate (`work/mark/2026-12-09-homepage-fixes.md`) | The teammate who made it |
+| `data/` | Snapshots for the HQ app: `numbers.json` (shop and ads) and `market.json` (competitors, their ads, pages, reviews) | Claude, with the `hq-numbers` skill. Never by hand |
 | `roles/` | The role library the Chief of staff hires from. Examples, not scripts | The pack (do not edit) |
 | `public/brand/` | Logo and brand images | Chief of staff |
 | `public/files/` | Images and files made by teammates, one folder each | The teammate who made it |
@@ -82,7 +83,7 @@ summary: One line the owner sees on the cards.
 
 ## The HQ app
 
-The owner sees the HQ as an app: Today, Brand, one section per teammate with their own tabs, Library, Log and Team. Each teammate's tabs come from `tabs:` on their card (or their role). Hiring someone adds their section. The owner ticks, picks, keeps, wipes and sends requests there; those clicks go to the HQ's database until `npm run sync`.
+The owner sees the HQ as an app: Today (their numbers, what changed, what waits), Numbers, Market, one section per teammate with their own tabs, Library, Brand book, Log and Team. Teammates start from the numbers and the market: point to them when you propose something. Each teammate's tabs come from `tabs:` on their card (or their role). Hiring someone adds their section. The owner ticks, picks, keeps, wipes and sends requests there; those clicks go to the HQ's database until `npm run sync`.
 
 ## The team
 

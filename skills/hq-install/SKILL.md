@@ -55,6 +55,8 @@ Run `bash ~/.hq-pack/tools/check.sh`.
 - fonts: the computed font family of headings and body. If it is a Google Font, use the name. If not, use the closest Google Font in the frontmatter and write the real name under "Real fonts";
 - logo: the logo image URL from the header. Download it to `public/brand/logo.<ext>` (SVG or PNG) and set `logo: /brand/logo.<ext>` in `look.md`.
 
+**Start the market research now, in the background.** As soon as you know what they sell, start a subagent with part 3 of the `hq-numbers` skill (`~/.claude/skills/hq-numbers/SKILL.md`) for this business. It needs no accounts and takes about 20 minutes, so it runs while you interview. Tell them in one line: "Meanwhile I'm looking at what works for your competitors."
+
 **Then the interview.** At most 8 questions, one at a time, and skip any you already know the answer to. Show what you found when it helps ("I see you sell X at Y, right?").
 
 1. What is your name, and which language do you want me to work in?
@@ -104,6 +106,12 @@ Say: "Now we put your HQ online, behind a password, so it is on your phone. Two 
 
 Day one is not done until this works. If it fails, the HQ still works on this computer (`npm run dev`, then http://localhost:3333) so the session can go on, but come back to this step before the end.
 
+## Step 6b: their numbers
+
+Say: "Now your own numbers, so your HQ opens on your sales and ads. Two clicks in Claude's settings, read-only." Follow parts 1, 2 and 4 of the `hq-numbers` skill: connect the shop (official Shopify connector) and, if they run ads, Meta (official Meta Ads connector), write `data/numbers.json`, push. Check the market research from step 4 is done and pushed too.
+
+Day one is about this moment: the HQ must show something the owner did not know before (their week in numbers, their competitors' longest-running ads). If the shop has no connector and they run no ads, the market alone carries it.
+
 ## Step 7: propose the team
 
 Read `type` in `business.md` and propose a team in a short list, one line per person: name, role, what they would do for this business. Start from:
@@ -118,7 +126,7 @@ Write the agreed plan at the bottom of `team/chief-of-staff.md` under `## Team p
 
 Ask exactly one question: **"What would you most like off your plate this week?"**
 
-Pick the teammate whose role fits the answer best (if nothing fits, the closest one, and say why in one line). Then follow the `hq-hire` skill (`~/.claude/skills/hq-hire/SKILL.md`) to hire them and give them their first job.
+Pick the teammate whose role fits the answer best. Their first job starts from what the numbers and the market show ("your best ad sends people to a page without reviews"), not from generic advice (if nothing fits, the closest one, and say why in one line). Then follow the `hq-hire` skill (`~/.claude/skills/hq-hire/SKILL.md`) to hire them and give them their first job.
 
 The first job must:
 - fit what the owner just said, and this business (not a copy of the examples in the role card);
@@ -130,5 +138,6 @@ The first job must:
 
 - Commit and push everything (`git add -A && git commit -m "First hire" && git push`). Check the live HQ shows the new work (wait a minute, then load the home page and look for the work title).
 - Write `step 9 done` in `.hq-install`.
-- Close with at most 6 lines: the HQ link, who is on the team, what the first teammate made, what waits for them, and: "Post a screenshot of your HQ and your first result in the group."
+- Offer the daily refresh (part 5 of `hq-numbers`).
+- Close with at most 6 lines: the HQ link, the one number or market fact that surprised them most, who is on the team, what the first teammate made, what waits for them, and: "Post a screenshot of your HQ and your first result in the group."
 - Tell them how to work from now on: "Tick, pick and ask in your HQ any time, also on your phone. Open a session in this folder and talk to me: I pick up everything you clicked and hand it to the team."

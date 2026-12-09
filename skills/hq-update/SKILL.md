@@ -23,8 +23,8 @@ To undo: `git revert <commit>` and push (preferred), or `npx --yes vercel@54.14.
 2. Compare `~/.hq-pack/VERSION` with `.hq-version`. If equal, say "You have the latest version" and stop.
 3. Copy the skills: every folder in `~/.hq-pack/skills` to `~/.claude/skills` (replace).
 4. Copy **only pack-owned files** from `~/.hq-pack/template` into the HQ (replace):
-   `CLAUDE.md`, `roles/`, `app/`, `lib/`, `components/`, `scripts/`, `middleware.js`, `next.config.mjs`, `vercel.json`, `jsconfig.json`, `package.json`, `package-lock.json`, `.gitignore`, `team/_card-template.md`.
-   **Never** touch: `hq/`, `team/` (other than `_card-template.md`), `work/`, `public/brand/`, `public/files/`, `.env.local`.
+   `CLAUDE.md`, `roles/`, `app/`, `lib/`, `components/`, `scripts/`, `data/README.md`, `middleware.js`, `next.config.mjs`, `vercel.json`, `jsconfig.json`, `package.json`, `package-lock.json`, `.gitignore`, `team/_card-template.md`.
+   **Never** touch: `data/*.json`, `public/files/market/`, `hq/`, `team/` (other than `_card-template.md`), `work/`, `public/brand/`, `public/files/`, `.env.local`.
 5. If the template has new files in `hq/` that the HQ lacks, copy those (new files only, never overwrite).
 6. `npm install`, `npm run build`. If the build fails, put the old files back (`git checkout -- .`) and tell the owner in one line that the update waits.
 7. Copy the new VERSION into `.hq-version`, then do part A to put it online.
