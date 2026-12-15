@@ -1,12 +1,14 @@
 // The sidebar. Groups like Stilo HQ: each section has its own tint for the icon circle.
 import { BRAND_TABS, needsYou } from "@/lib/hq";
-import { creatives } from "@/lib/data";
+import { creatives, ownPages } from "@/lib/data";
 
 export const LIBRARY = "https://library.aiwithjoey.com";
 
 export function navSections() {
   const open = needsYou().filter((n) => !n.done).length;
   const never = (creatives()?.items || []).filter((c) => c.status === "never").length;
+  // Pages the owner had built on top of the pack (skill hq-build). An update never touches them.
+  const own = ownPages().map((p) => ({ key: `own-${p.slug}`, label: p.label, icon: p.icon || "star", tint: p.tint || "mint", href: `/own/${p.slug}`, match: [`/own/${p.slug}`], tabs: [] }));
   return [
     {
       label: "Run",
@@ -16,6 +18,7 @@ export function navSections() {
           key: "numbers", label: "Numbers", icon: "chart", tint: "blue", href: "/numbers",
           tabs: [
             { href: "/numbers", label: "Shop", exact: true },
+            { href: "/numbers/profit", label: "Profit" },
             { href: "/numbers/ads", label: "Ads" },
             { href: "/numbers/pages", label: "Landing pages" },
           ],
@@ -34,6 +37,7 @@ export function navSections() {
         },
       ],
     },
+    ...(own.length ? [{ label: "Yours", items: own }] : []),
     {
       label: "Know",
       items: [

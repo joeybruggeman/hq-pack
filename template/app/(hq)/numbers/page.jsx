@@ -11,7 +11,7 @@ export default function Numbers() {
     return (
       <div className="stack">
         <PageHead title="Numbers" sub="Your sales and ads, in one place." />
-        <Empty icon="sun" title="Not connected yet">Ask your Chief of staff: connect my shop. It takes a few minutes and only reads.</Empty>
+        <Empty icon="sun" title="Not connected yet">Tell Claude: connect my shop. It takes a few minutes and only reads.</Empty>
       </div>
     );
   }

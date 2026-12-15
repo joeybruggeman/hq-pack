@@ -99,6 +99,16 @@ export function facets(items) {
 
 export const pages = cache(() => readJson("pages.json"));
 
+// ---------- profit (the calculation itself is in lib/profit.js) ----------
+
+export const profitData = cache(() => readJson("profit.json"));
+export const costs = cache(() => readJson("costs.json") || {});
+
+// ---------- the owner's own pages (skill hq-build) ----------
+
+export const ownPages = cache(() => (readJson("own-pages.json")?.items || []).filter((p) => /^[a-z0-9-]+$/.test(p.slug || "") && p.label));
+export const ownData = (slug) => readJson(`own-${slug}.json`);
+
 export function pct(v, digits = 1) {
   if (v == null || Number.isNaN(v)) return "n/a";
   return `${(v * 100).toFixed(digits)}%`;

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0 (December 2026)
+
+- **Profit:** a page under Numbers with what is really left per day and per order, after VAT, products, shipping, fees and
+  ads, and the most you can pay in ads for one order. Product costs come from Shopify; the page asks for what is missing and shows the
+  effect at once. One click copies your costs as a message for Claude, who saves them.
+- **Your own pages:** the new skill `hq-build` adds whatever your business needs ("add a page to my HQ for..."). They
+  get their own place in the menu, and an update never touches them.
+
 ## 2.0.0 (15 Dec 2026)
 
 - The creative library is the heart of the HQ: every ad creative from Google Drive with a permanent code (c001), tags

@@ -6,7 +6,7 @@ type: ""        # ecom, service or both
 language: ""    # the language the owner wants to work in, e.g. English, Nederlands
 ---
 
-<!-- Filled by the Chief of staff from the website and the interview. Keep it short and concrete. -->
+<!-- Filled by Claude from the website and the interview. Keep it short and concrete. -->
 
 ## What we sell
 

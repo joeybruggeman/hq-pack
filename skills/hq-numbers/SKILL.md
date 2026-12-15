@@ -1,9 +1,9 @@
 ---
 name: hq-numbers
-description: Fills and refreshes the numbers in an owner's HQ through Claude's official connectors (Shopify, Meta Ads), never with pasted keys. Numbers (data/numbers.json) are shop sales and Meta ads; landing pages (data/pages.json) are visits, orders and revenue per page and per creative code, read from the UTMs in the ad links, next to Meta spend. Also connects the shop and ads the first time. TRIGGER when the owner says "connect my shop", "connect my ads", "refresh my numbers", "how are my landing pages doing", during hq-install, at the start of a session when data/numbers.json is older than a day, or from the daily scheduled refresh.
+description: Fills and refreshes the numbers in an owner's HQ through Claude's official connectors (Shopify, Meta Ads), never with pasted keys. Numbers (data/numbers.json) are shop sales and Meta ads; profit (data/profit.json with the owner's costs in data/costs.json) is what is left per day after VAT, products, shipping, fees and ads; landing pages (data/pages.json) are visits, orders and revenue per page and per creative code, read from the UTMs in the ad links, next to Meta spend. Also connects the shop and ads the first time. TRIGGER when the owner says "connect my shop", "connect my ads", "refresh my numbers", "how are my landing pages doing", "show my real profit", "what do I really earn", pastes a message with costs from the Profit page, during hq-install, at the start of a session when data/numbers.json is older than a day, or from the daily scheduled refresh.
 ---
 
-# Numbers and landing pages
+# Numbers, profit and landing pages
 
 The HQ website cannot call Claude's connectors itself. You read the data through the connectors and write a snapshot into `data/`; a push puts it online. Read-only, always: never change anything in the shop or the ad account here.
 
@@ -39,7 +39,7 @@ Write `data/numbers.json`:
 }
 ```
 
-`notes`: 3 to 5 sentences the owner would want to hear from a sharp chief of staff: what moved, the biggest cost, the best and worst ad, anything odd (a day with bulk orders, a drop after a sale). Only from these numbers. Cost per order is ad spend divided by **shop** orders, never Meta's own purchase count. Leave out `ads` when there are no ads.
+`notes`: 3 to 5 sentences the owner would want to hear from a sharp assistant: what moved, the biggest cost, the best and worst ad, anything odd (a day with bulk orders, a drop after a sale). Only from these numbers. Cost per order is ad spend divided by **shop** orders, never Meta's own purchase count. Leave out `ads` when there are no ads.
 
 ## 3. Landing pages (daily, with the numbers)
 
@@ -74,10 +74,69 @@ Page names come from `data/conventions.json` (pages) when the path matches; othe
 traffic or orders from ads. Then update `perf.sessions` and `perf.orders` per creative in `data/creatives.json`.
 Add one note to `data/numbers.json` about the best and the weakest page when there is something worth saying.
 
-## 4. Put it online
+## 4. Profit (daily, with the numbers)
+
+What is really left. The app does the arithmetic (`lib/profit.js`); you only write what the shop and Meta say, and what
+the owner says things cost. Never calculate profit in your head and never fill in a cost yourself.
+
+**Which orders.** First time only: `FROM sales SHOW orders, total_sales GROUP BY sales_channel SINCE -28d UNTIL -1d`. If
+there are wholesale or draft orders, ask: "I see N draft or wholesale orders. Leave them out, so you see what your webshop
+and ads earn?" On yes, add `WHERE sales_channel NOT IN ('Draft Orders', ...)` to both queries below, write the names in
+`exclude_channels` in `data/costs.json`, and use that every time.
+
+Shop, through the Shopify connector's read-only GraphQL tool. The last 28 full days, never today (its ad spend is not complete):
+
+- per day: `FROM sales SHOW orders, total_sales, taxes GROUP BY day SINCE -28d UNTIL -1d ORDER BY day`
+- units per day: `FROM sales SHOW quantity_ordered GROUP BY day, product_variant_id SINCE -7d UNTIL -1d ORDER BY day LIMIT 1000`,
+  then -14d to -8d, and so on. Skip rows without a variant id. Exactly 1000 rows means it was cut off: take fewer days at a time.
+- the products that sold: `nodes(ids: ["gid://shopify/ProductVariant/<id>", ...]) { ... on ProductVariant { id title price product { title } inventoryItem { unitCost { amount } } } }`.
+
+Ads, through the Meta Ads connector: `level: ad_account`, field `amount_spent`, the same days, `time_increment: "1"`. If the
+ad account has another currency than the shop, convert with today's rate and say so in `sources`.
+
+Write `data/profit.json`:
+
+```json
+{
+  "updated": "2026-12-15T07:00", "currency": "EUR",
+  "sources": "Shopify and Meta ads, official connectors (read-only)",
+  "without": ["draft orders"],
+  "products": [{ "id": "52591220785489", "title": "Stain wipes", "price": 8.95, "shopifyCost": 0.48 }],
+  "days": [{ "date": "2026-12-14", "orders": 4, "sales": 287.85, "vat": 49.96, "ads": 101.2, "items": { "52591220785489": 12 } }]
+}
+```
+
+`sales` is `total_sales` (VAT and shipping included, discounts and refunds already off); `vat` is `taxes`; `shopifyCost` is null when Shopify has none;
+the title gets the variant name unless that is "Default Title".
+
+**The costs** live in `data/costs.json`, all without VAT:
+
+```json
+{ "vat": { "mode": "rate", "rate": 21 }, "shippingPerOrder": 6.5, "packagingPerOrder": 0.8, "feePercent": 1.8, "feeFixed": 0.25,
+  "products": { "52591220785489": 0.48 }, "monthly": [{ "name": "Apps", "amount": 120 }], "exclude_channels": ["Draft Orders"] }
+```
+
+- **The first time:** push, then say: "Your Profit page is online, under Numbers. It asks what things cost you. Fill it in
+  there and click Copy for Claude, or just tell me here." If they tell you, ask one at a time: VAT (are your prices with
+  VAT, which rate?), shipping per order, packaging, payment fee, then only the products without a cost, best sellers first.
+- **They paste the message from the page:** replace those fields in `data/costs.json` exactly as given (keep
+  `exclude_channels`), push, and say what the profit per order is now.
+- An unknown cost stays out of the file. The page then says what is missing. Zero only when the owner says it is zero.
+- `products` wins from Shopify's cost. Offer once: "Shall I also put these costs in Shopify, so its own reports are right?"
+  Only on a yes, and only `inventoryItemUpdate` with `cost` for those products.
+- VAT: `rate` takes the same rate off every order (safe when prices include VAT). `shopify` uses what Shopify recorded:
+  only right when their tax settings are. If the two differ a lot, say so and send them to their accountant; do not give tax advice.
+
+**Check it once with the owner:** take 3 recent orders from the shop and do the sum together, line by line: what the buyer paid, VAT,
+product, shipping, fee. If it does not match what they expect, a cost is wrong. No names or addresses in the files or the chat.
+
+Know the limits and say them when asked: refunds count on the day they were paid back; a cost you change counts for all days shown;
+shipping is an average per order.
+
+## 5. Put it online
 
 `git add data && git commit -m "Numbers <date>" && git push`. Tell the owner in at most 3 lines what changed (the first note is usually enough).
 
-## 5. Keep it fresh
+## 6. Keep it fresh
 
-After the first run, offer once: "Shall I refresh your numbers every morning at 7?" On yes, create a scheduled task in the Claude app (in this HQ folder) with the prompt: "Use the hq-numbers skill: refresh the numbers and the landing pages, then the hq-creatives skill: pick up new files in the HQ inbox and new ads, then push." Claude also refreshes at the start of a session when `data/numbers.json` is older than a day.
+After the first run, offer once: "Shall I refresh your numbers every morning at 7?" On yes, create a scheduled task in the Claude app (in this HQ folder) with the prompt: "Use the hq-numbers skill: refresh the numbers, the profit and the landing pages, then the hq-creatives skill: pick up new files in the HQ inbox and new ads, then refresh my own pages (the `refresh` line of each page in data/own-pages.json), then push." Claude also refreshes at the start of a session when `data/numbers.json` is older than a day.

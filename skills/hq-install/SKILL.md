@@ -102,9 +102,13 @@ Day one is not done until this works. If it fails, the HQ still works on this co
 
 ## Step 6b: their numbers
 
-Say: "Now your own numbers, so your HQ opens on your sales and ads. Two clicks in Claude's settings, read-only." Follow parts 1, 2, 3 and 4 of the `hq-numbers` skill: connect the shop (official Shopify connector) and, if they run ads, Meta (official Meta Ads connector), write `data/numbers.json` and `data/pages.json`, push.
+Say: "Now your own numbers, so your HQ opens on your sales and ads. Two clicks in Claude's settings, read-only." Follow parts 1 to 5 of the `hq-numbers` skill: connect the shop (official Shopify connector) and, if they run ads, Meta (official Meta Ads connector), write `data/numbers.json`, `data/profit.json` and `data/pages.json`, push.
 
-Day one is about this moment: the HQ must show something the owner did not know before (their week in numbers, which landing page sells).
+Then their costs: "One more thing: what do you really earn? Your Profit page asks what things cost you." Product costs that are in
+Shopify are already there; they fill in the rest on the page or tell you. If they do not know a cost now, leave it and add a
+line to `hq/needs-you.md`. Do not hold up the install for it.
+
+Day one is about this moment: the HQ must show something the owner did not know before (their week in numbers, what is left after costs, which landing page sells).
 
 ## Step 7: the naming rules
 
@@ -124,6 +128,6 @@ say "continue my creative library" later).
 
 - Commit and push everything (`git add -A && git commit -m "HQ installed" && git push`). Check the live HQ shows the creatives (wait a minute, then load `/creatives`).
 - Write `step 9 done` in `.hq-install`.
-- Offer the daily refresh (part 5 of `hq-numbers`).
+- Offer the daily refresh (part 6 of `hq-numbers`).
 - Close with at most 6 lines: the HQ link, the one number that surprised them most, how many creatives are in the library (and how many never ran), and: "Post a screenshot of your HQ in the group."
-- Tell them how to work from now on: "Open a session in this folder and talk to me. New creatives go in your HQ inbox folder in Drive. For proven ads and pages, and every skill, open the AI with Joey library."
+- Tell them how to work from now on: "Open a session in this folder and talk to me. New creatives go in your HQ inbox folder in Drive. Want your HQ to do something extra, just ask: *add a page to my HQ for...* For proven ads and pages, and every skill, open the AI with Joey library."

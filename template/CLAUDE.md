@@ -4,7 +4,8 @@ It holds what Claude knows about one business, and the HQ app the owner opens on
 landing pages and all their ad creatives. It belongs to the HQ pack: `hq-update` may replace this file, so put anything
 about this business in `hq/`, never here.
 
-The owner talks to Claude in this folder. There are no teammates: the skills do the work, the HQ shows the results.
+The owner talks to Claude in this folder. The skills do the work, the HQ shows the results.
+When the owner wants something the HQ does not have yet, build it with the `hq-build` skill.
 If `.hq-install` exists and does not end with `step 9 done`, the install is not finished: use the `hq-install` skill and
 continue where it stopped.
 
@@ -18,10 +19,11 @@ folder in Drive with the `hq-creatives` skill. Tell the owner in a few lines wha
 | Folder | What is in it | Who writes it |
 |---|---|---|
 | `hq/` | The base: business, customers, proof, voice, look, owner, log, needs-you | Claude (after the owner's yes) |
-| `data/` | `numbers.json`, `pages.json` (skill `hq-numbers`), `creatives.json`, `conventions.json` (skill `hq-creatives`) | Claude, with the skills. Never by hand |
+| `data/` | `numbers.json`, `profit.json`, `costs.json`, `pages.json` (skill `hq-numbers`), `creatives.json`, `conventions.json` (skill `hq-creatives`) | Claude, with the skills. Never by hand |
 | `public/files/creatives/` | One small preview per creative (`<code>.jpg`). The originals stay in Google Drive | Claude (`hq-creatives`) |
 | `public/brand/` | Logo | Claude |
-| `app/`, `lib/`, `components/`, config files | The HQ app | The pack (do not edit) |
+| `app/(hq)/own/`, `data/own-*.json` | Pages built for this owner only. An update never touches them | Claude (`hq-build`) |
+| The rest of `app/`, `lib/`, `components/`, config files | The HQ app | The pack (do not edit) |
 
 ## Before any task
 

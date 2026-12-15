@@ -10,7 +10,7 @@ export default function Ads() {
     return (
       <div className="stack">
         <PageHead title="Ads" sub="What your ads cost and bring in." />
-        <Empty icon="megaphone" title="Ads not connected">Ask your Chief of staff: connect my Meta ads. It uses Claude's official Meta connector and only reads.</Empty>
+        <Empty icon="megaphone" title="Ads not connected">Tell Claude: connect my Meta ads. It uses Claude's official Meta connector and only reads.</Empty>
       </div>
     );
   }

@@ -8,12 +8,12 @@ export async function generateMetadata({ params }) {
 }
 
 const SUB = {
-  business: "What you sell, to whom, and how. Every teammate reads this first.",
+  business: "What you sell, to whom, and how. Claude reads this first, every time.",
   customers: "Who buys, why, and in their own words.",
-  proof: "The only claims your team may make. Nothing outside this list goes out.",
+  proof: "The only claims Claude may make. Nothing outside this list goes out.",
   voice: "How your brand sounds. Words you always and never use.",
   look: "Your colours, fonts and logo. The HQ itself uses them too.",
-  owner: "How you like to work. Your team reads this before every task.",
+  owner: "How you like to work. Claude reads this before every task.",
 };
 
 // Split a file into its ## sections, so each one becomes its own card.
@@ -58,7 +58,7 @@ export default async function BrandPage({ params }) {
           </section>
           <section className="panel logo-panel">
             <p className="eyebrow">Logo</p>
-            {b.logo ? <img src={b.logo} alt={`${b.name} logo`} /> : <p className="muted">No logo yet. Ask your Chief of staff to add it.</p>}
+            {b.logo ? <img src={b.logo} alt={`${b.name} logo`} /> : <p className="muted">No logo yet. Ask Claude to add it.</p>}
           </section>
         </div>
         {filled ? <section className="panel md" dangerouslySetInnerHTML={{ __html: renderMd(file.content) }} /> : null}
@@ -70,7 +70,7 @@ export default async function BrandPage({ params }) {
     return (
       <div className="stack">
         <PageHead title={tab.label} sub={SUB[key]} />
-        <Empty icon="pen" title="Not filled in yet">Ask your Chief of staff to fill this in with you.</Empty>
+        <Empty icon="pen" title="Not filled in yet">Ask Claude to fill this in with you.</Empty>
       </div>
     );
   }

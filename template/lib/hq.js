@@ -1,5 +1,5 @@
 // Reads the HQ base files in hq/. The files are the knowledge: Claude reads and writes them, a push puts them online.
-// Since 2.0 the HQ has no database and no teammates: the owner talks to Claude, the HQ shows the results.
+// Since 2.0 the HQ has no database: the owner talks to Claude, the HQ shows the results.
 import fs from "node:fs";
 import path from "node:path";
 import { cache } from "react";
