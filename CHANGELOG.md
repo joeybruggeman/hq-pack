@@ -7,6 +7,7 @@
   effect at once. One click copies your costs as a message for Claude, who saves them.
 - **Your own pages:** the new skill `hq-build` adds whatever your business needs ("add a page to my HQ for..."). They
   get their own place in the menu, and an update never touches them.
+- `hq-creatives` keeps the codes your ads already have, so old and new numbers never mix.
 
 ## 2.0.0 (15 Dec 2026)
 

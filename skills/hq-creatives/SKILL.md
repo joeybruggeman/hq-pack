@@ -48,6 +48,9 @@ The rules make every ad name and ad link readable later. Propose them, the owner
 3. Ask them to make one folder **HQ inbox** in Drive: new creatives go there from now on, and you pick them up.
 4. List the files (images and videos). Skip duplicates: the same name with " (1)" or "copy", and the same size and
    length as one already in the library. Skip files already in `data/creatives.json` (match on the Drive file id).
+5. **Codes they already use.** Before you give out the first code, look for codes like `c014` in the file names, in their ad
+   names and in `utm_content` of their ad links (Meta Ads connector). Found some: those stay, a creative keeps the code it
+   has, and `nextCode` starts after the highest one. Otherwise an old ad and a new creative share a code and the numbers mix.
 
 ## 3. One creative at a time (batches of 20, then push)
 
@@ -60,7 +63,7 @@ For each file:
 3. **Look and tag** yourself (no API): look at the image or the frames and fill in, from the rules only:
    `product`, `angle`, `format`, `hook`, a short `title` (what you see, 3 to 8 words), `hookLine` (the first words on
    screen or the opening line, word for word), `onScreen` (other text on screen, short). Unsure about an angle: `general`.
-4. **Code**: the next `c###` from `nextCode` (3 digits: c001), then raise `nextCode`. A code is never reused, also not
+4. **Code**: the code it already has (part 2, step 5), else the next `c###` from `nextCode` (3 digits: c001), then raise `nextCode`. A code is never reused, also not
    after a creative is removed.
 5. **Write** the entry to `data/creatives.json` and the preview to `public/files/creatives/<code>.jpg`:
 
