@@ -1,4 +1,4 @@
-// Snapshots written by Claude (skill hq-numbers): the owner's numbers and their market.
+// Snapshots written by Claude: numbers and landing pages (skill hq-numbers), creatives and naming rules (skill hq-creatives).
 import fs from "node:fs";
 import path from "node:path";
 import { cache } from "react";
@@ -38,7 +38,71 @@ export const numbers = cache(() => {
   return { ...n, kpi, hasAds: Boolean(lastWeek) };
 });
 
-export const market = cache(() => readJson("market.json"));
+// ---------- naming rules ----------
+
+// The block form of a value: lowercase, no spaces or underscores (kids_mess -> kidsmess), so names split cleanly on "_".
+export const block = (v) => String(v || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
+
+export const conventions = cache(() => {
+  const c = readJson("conventions.json") || {};
+  return {
+    brand: block(c.brand).toUpperCase(),
+    products: c.products || [],
+    angles: c.angles || [],
+    formats: c.formats || [],
+    hooks: c.hooks || [],
+    pages: c.pages || [],
+    nextCode: c.nextCode || 1,
+    ready: Boolean(c.brand),
+  };
+});
+
+/** Meta ad name: BRAND_product_angle_page_code, e.g. SWUBIE_wipes_kidsmess_lp02_c551 (page is lp## or pdp). */
+export function adName(conv, { product, angle, page, code }) {
+  return [conv.brand || "BRAND", block(product) || "product", block(angle) || "general", block(page) || "pdp", block(code)].join("_");
+}
+
+/** The ad's link: the page plus the UTMs, so Shopify can tell which page and which creative sold. */
+export function adUrl(conv, { url, product, angle, code }) {
+  if (!url) return "";
+  const u = new URL(url);
+  u.searchParams.set("utm_source", "meta");
+  u.searchParams.set("utm_medium", "paid");
+  u.searchParams.set("utm_campaign", [conv.brand || "BRAND", block(product) || "product", block(angle) || "general"].join("_"));
+  u.searchParams.set("utm_content", block(code));
+  return u.toString();
+}
+
+// ---------- creative library ----------
+
+export const creatives = cache(() => {
+  const d = readJson("creatives.json");
+  if (!d) return null;
+  const items = (d.items || []).map((c) => {
+    const ads = c.ads || [];
+    const status = c.status || (ads.some((a) => /active/i.test(a.status || "")) ? "live" : ads.length ? "stopped" : "never");
+    return { ...c, ads, status, perf: c.perf || {} };
+  });
+  return { ...d, items };
+});
+
+export function creative(code) {
+  return creatives()?.items.find((c) => c.code === code) || null;
+}
+
+export function facets(items) {
+  const count = (k) => Object.entries(items.reduce((m, c) => (c[k] ? ((m[c[k]] = (m[c[k]] || 0) + 1), m) : m), {})).sort((a, b) => b[1] - a[1]);
+  return { angle: count("angle"), format: count("format"), product: count("product"), hook: count("hook"), status: count("status") };
+}
+
+// ---------- landing pages ----------
+
+export const pages = cache(() => readJson("pages.json"));
+
+export function pct(v, digits = 1) {
+  if (v == null || Number.isNaN(v)) return "n/a";
+  return `${(v * 100).toFixed(digits)}%`;
+}
 
 export function money(v, currency = "EUR", digits = 0) {
   if (v == null || Number.isNaN(v)) return "n/a";

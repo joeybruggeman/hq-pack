@@ -1,104 +1,52 @@
-// The sidebar: fixed sections, plus one section per teammate. Hiring someone adds their section.
-import { BRAND_TABS, teammates, needsYou, workFiles, withDecisions, requests } from "@/lib/hq";
+// The sidebar. Groups like Stilo HQ: each section has its own tint for the icon circle.
+import { BRAND_TABS, needsYou } from "@/lib/hq";
+import { creatives } from "@/lib/data";
 
-export function navSections(state) {
-  const work = withDecisions(workFiles(), state);
-  const openNeeds = needsYou(state).filter((n) => !n.done).length;
-  const waitingWork = work.filter((w) => w.waiting);
-  const newRequests = requests(state).filter((r) => r.status === "new").length;
+export const LIBRARY = "https://library.aiwithjoey.com";
 
-  const people = teammates().map((p) => ({
-    key: `t-${p.slug}`,
-    label: p.name,
-    sub: p.title,
-    icon: p.icon,
-    person: true,
-    href: `/t/${p.slug}`,
-    match: [`/t/${p.slug}`, `/w/${p.slug}/`],
-    badge: waitingWork.filter((w) => w.who === p.slug).length,
-    tabs: [
-      { href: `/t/${p.slug}`, label: "Overview", exact: true },
-      // Only tabs with something in them; work without a kind counts for the first tab
-      ...p.tabs
-        .filter((t, i) => work.some((w) => w.who === p.slug && (w.kind === t.key || (i === 0 && !w.kind))))
-        .map((t) => ({ href: `/t/${p.slug}/${t.key}`, label: t.label })),
-      { href: `/t/${p.slug}/card`, label: "Card" },
-    ],
-  }));
-
-  return {
-    top: [
-      {
-        key: "today",
-        label: "Today",
-        icon: "sun",
-        href: "/",
-        match: ["/needs-you", "/requests"],
-        exact: true,
-        badge: openNeeds + waitingWork.length,
-        tabs: [
-          { href: "/", label: "Overview", exact: true },
-          { href: "/needs-you", label: "Needs you", badge: openNeeds },
-          { href: "/requests", label: "Requests", badge: newRequests },
-        ],
-      },
-      {
-        key: "numbers",
-        label: "Numbers",
-        icon: "chart",
-        href: "/numbers",
-        match: ["/numbers"],
-        tabs: [
-          { href: "/numbers", label: "Shop", exact: true },
-          { href: "/numbers/ads", label: "Ads" },
-        ],
-      },
-      {
-        key: "market",
-        label: "Market",
-        icon: "search",
-        href: "/market",
-        match: ["/market"],
-        tabs: [
-          { href: "/market", label: "Competitors", exact: true },
-          { href: "/market/ads", label: "Ads that last" },
-          { href: "/market/reviews", label: "Their reviews" },
-        ],
-      },
-    ],
-    people,
-    bottom: [
-      {
-        key: "library",
-        label: "Library",
-        icon: "folder",
-        href: "/library",
-        match: ["/library", "/w/"],
-        tabs: [
-          { href: "/library", label: "All work", exact: true },
-          { href: "/library/files", label: "Images" },
-        ],
-      },
-      {
-        key: "brand",
-        label: "Brand book",
-        icon: "palette",
-        href: "/brand/business",
-        match: ["/brand"],
-        tabs: BRAND_TABS.map((t) => ({ href: `/brand/${t.key}`, label: t.label })),
-      },
-      { key: "log", label: "Log", icon: "list", href: "/log", match: ["/log"], tabs: [] },
-      {
-        key: "team",
-        label: "Team",
-        icon: "users",
-        href: "/team",
-        match: ["/team"],
-        tabs: [
-          { href: "/team", label: "People", exact: true },
-          { href: "/team/hire", label: "Hire" },
-        ],
-      },
-    ],
-  };
+export function navSections() {
+  const open = needsYou().filter((n) => !n.done).length;
+  const never = (creatives()?.items || []).filter((c) => c.status === "never").length;
+  return [
+    {
+      label: "Run",
+      items: [
+        { key: "today", label: "Today", icon: "sun", tint: "butter", href: "/", exact: true, badge: open, tabs: [] },
+        {
+          key: "numbers", label: "Numbers", icon: "chart", tint: "blue", href: "/numbers",
+          tabs: [
+            { href: "/numbers", label: "Shop", exact: true },
+            { href: "/numbers/ads", label: "Ads" },
+            { href: "/numbers/pages", label: "Landing pages" },
+          ],
+        },
+      ],
+    },
+    {
+      label: "Make",
+      items: [
+        {
+          key: "creatives", label: "Creatives", icon: "image", tint: "mint", href: "/creatives", badge: never, badgeTitle: "never used in an ad",
+          tabs: [
+            { href: "/creatives", label: "Library", exact: true },
+            { href: "/creatives/naming", label: "Names and links" },
+          ],
+        },
+      ],
+    },
+    {
+      label: "Know",
+      items: [
+        { key: "brand", label: "Brand book", icon: "palette", tint: "lilac", href: "/brand/business", match: ["/brand"], tabs: BRAND_TABS.map((t) => ({ href: `/brand/${t.key}`, label: t.label })) },
+        { key: "log", label: "Log", icon: "list", tint: "grey", href: "/log", tabs: [] },
+      ],
+    },
+    {
+      label: "AI with Joey",
+      items: [
+        { key: "library", label: "Reference library", icon: "search", tint: "tomato", href: LIBRARY, external: true, tabs: [] },
+        { key: "skills", label: "Your skills", icon: "star", tint: "tomato", href: `${LIBRARY}/skills`, external: true, tabs: [] },
+      ],
+    },
+  ];
 }

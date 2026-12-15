@@ -1,9 +1,9 @@
 ---
 name: hq-numbers
-description: Fills and refreshes the two live parts of an owner's HQ. Numbers (data/numbers.json) are their own shop sales and Meta ads, read through Claude's official connectors (Shopify, Meta Ads), never with pasted keys. Market (data/market.json) is what is proven in their market: competitors, the ads they keep running, their pages and their reviews. Also connects the shop and ads the first time. TRIGGER when the owner says "connect my shop", "connect my ads", "refresh my numbers", "research my market", during hq-install, at the start of a Chief of staff session when data/numbers.json is older than a day, or from the daily scheduled refresh.
+description: Fills and refreshes the numbers in an owner's HQ through Claude's official connectors (Shopify, Meta Ads), never with pasted keys. Numbers (data/numbers.json) are shop sales and Meta ads; landing pages (data/pages.json) are visits, orders and revenue per page and per creative code, read from the UTMs in the ad links, next to Meta spend. Also connects the shop and ads the first time. TRIGGER when the owner says "connect my shop", "connect my ads", "refresh my numbers", "how are my landing pages doing", during hq-install, at the start of a session when data/numbers.json is older than a day, or from the daily scheduled refresh.
 ---
 
-# Numbers and market
+# Numbers and landing pages
 
 The HQ website cannot call Claude's connectors itself. You read the data through the connectors and write a snapshot into `data/`; a push puts it online. Read-only, always: never change anything in the shop or the ad account here.
 
@@ -41,35 +41,43 @@ Write `data/numbers.json`:
 
 `notes`: 3 to 5 sentences the owner would want to hear from a sharp chief of staff: what moved, the biggest cost, the best and worst ad, anything odd (a day with bulk orders, a drop after a sale). Only from these numbers. Cost per order is ad spend divided by **shop** orders, never Meta's own purchase count. Leave out `ads` when there are no ads.
 
-## 3. Market (during the install, then weekly)
+## 3. Landing pages (daily, with the numbers)
 
-Only sources every owner has: the official Meta Ads connector's `ads_library_search`, public pages (browser or web scraping), public reviews. Run it as a background subagent when you can, so the owner is not waiting.
+Which pages sell, and which creatives on them. It works because every ad link carries the UTMs from the naming rules
+(`utm_content` = the creative code; see the hq-creatives skill).
 
-1. **Competitors (5 to 7):** from `hq/business.md`, the owner's answer about competitors, and a search. Include the closest ones in their country and language, plus the clearest proven models abroad.
-2. **Their ads:** for each, find the page id (`ads_library_search` with the brand name), then its active ads (`page_ids`, `ad_active_status: ACTIVE`). Days running = today minus `ad_delivery_start_time`. Keep the 3 longest-running per brand, with headline, snapshot link and landing page. A keyword search alone shows the newest ads first, so always go through the page.
-3. **Their pages:** for the 3 or 4 most relevant, open the main product page, note the pattern in at most 4 short bullets (first screen, offer, proof, guarantee) and save a phone screenshot to `public/files/market/<slug>.png`.
-4. **Their reviews:** for 2 or 3 competitors, what buyers praise and complain about, 4 to 6 themes each, one short real quote per theme with its source.
-5. **Takeaways:** 3 to 5 concrete lines for this owner, each with its source ("Brand X has pointed one ad at its comparison page for 1,267 days; you have no comparison page").
+Shop, through the Shopify connector's read-only GraphQL tool:
 
-Write `data/market.json`:
+- visits per page and creative, last 30 days, in 7-day slices (ShopifyQL returns at most 1000 rows):
+  `FROM sessions SHOW sessions GROUP BY landing_page_path, utm_content SINCE -7d UNTIL today` (then -14d to -7d, and so on).
+  If sessions are not allowed for this shop, leave them out and say so in one line; orders still work.
+- orders per page and creative: `orders(query: "created_at:>=<date>")` with
+  `customerJourneySummary { lastVisit { landingPage utmParameters { content campaign source } } }` and the order total,
+  paged until done. Count per landing page path (without the query string) and per `utm_content`.
+
+Ads, through the Meta Ads connector: per ad, last 30 days, `amount_spent` and `inline_link_clicks` with the ad's link;
+add the spend to the page of that link.
+
+Write `data/pages.json`:
 
 ```json
 {
-  "updated": "2026-12-09",
-  "sources": "one line",
-  "takeaways": [{ "text": "...", "source": "..." }],
-  "competitors": [{ "name": "", "slug": "", "website": "", "what": "", "why": "", "activeAds": 0, "image": "/files/market/<slug>.png",
-                    "pagePattern": ["..."], "ads": [{ "started": "YYYY-MM-DD", "days": 0, "headline": "", "snapshot": "", "landing": "" }] }],
-  "reviews": [{ "brand": "", "source": "", "praise": [{ "theme": "", "quote": "" }], "complaints": [{ "theme": "", "quote": "" }] }]
+  "updated": "2026-12-15T07:00", "window": "Last 30 days", "currency": "EUR",
+  "sources": "Shopify and Meta ads, official connectors (read-only)",
+  "items": [{ "path": "/pages/kids-mess", "name": "Kids mess page", "url": "https://shop.com/pages/kids-mess",
+              "sessions": 1820, "orders": 41, "revenue": 1302.5, "spend": 640.2, "clicks": 2210,
+              "creatives": [{ "code": "c014", "sessions": 610, "orders": 17 }] }]
 }
 ```
 
-Only facts you saw. Unknown stays 0 or empty.
+Page names come from `data/conventions.json` (pages) when the path matches; otherwise use the path. Only pages with ad
+traffic or orders from ads. Then update `perf.sessions` and `perf.orders` per creative in `data/creatives.json`.
+Add one note to `data/numbers.json` about the best and the weakest page when there is something worth saying.
 
 ## 4. Put it online
 
-`git add data public/files/market && git commit -m "Numbers <date>" && git push`. Tell the owner in at most 3 lines what changed (the first note is usually enough).
+`git add data && git commit -m "Numbers <date>" && git push`. Tell the owner in at most 3 lines what changed (the first note is usually enough).
 
 ## 5. Keep it fresh
 
-After the first run, offer once: "Shall I refresh your numbers every morning at 7?" On yes, create a scheduled task in the Claude app (in this HQ folder) with the prompt: "Use the hq-numbers skill: refresh the numbers, and the market when it is older than 7 days, then push." The Chief of staff also refreshes at the start of a session when `data/numbers.json` is older than a day.
+After the first run, offer once: "Shall I refresh your numbers every morning at 7?" On yes, create a scheduled task in the Claude app (in this HQ folder) with the prompt: "Use the hq-numbers skill: refresh the numbers and the landing pages, then the hq-creatives skill: pick up new files in the HQ inbox and new ads, then push." Claude also refreshes at the start of a session when `data/numbers.json` is older than a day.

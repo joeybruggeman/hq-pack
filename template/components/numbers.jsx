@@ -65,15 +65,5 @@ export function Updated({ when, sources }) {
   if (!when) return null;
   const d = new Date(when);
   const label = Number.isNaN(d.getTime()) ? when : d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-  return <p className="updated">Updated {label}{sources ? ` · ${sources}` : ""}. Your Chief of staff refreshes this every day.</p>;
+  return <p className="updated">Updated {label}{sources ? ` · ${sources}` : ""}. Claude refreshes this every day.</p>;
 }
-
-export function NoMarket() {
-  return (
-    <div className="stack">
-      <PageHead title="Market" sub="What is proven in your market: competitors, the ads they keep running, their pages and their reviews." />
-      <Empty icon="search" title="Not researched yet">Ask your Chief of staff: research my market. It uses the Meta Ad Library and public pages, about 20 minutes.</Empty>
-    </div>
-  );
-}
-

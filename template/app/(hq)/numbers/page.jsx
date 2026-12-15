@@ -41,7 +41,7 @@ export default function Numbers() {
               <p className="small" style={{ margin: "10px 0 0" }}><b>{c.new}</b> orders from new buyers, <b>{c.returning}</b> from returning ({Math.round((c.returning / (c.new + c.returning)) * 100)}%).</p>
             </section>
           ) : null}
-          <Notes notes={n.notes} title="What your Chief of staff sees" />
+          <Notes notes={n.notes} title="What Claude sees" />
         </div>
       </div>
       <Updated when={n.updated} sources={n.sources?.shop} />

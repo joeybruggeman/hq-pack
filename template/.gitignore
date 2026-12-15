@@ -4,3 +4,4 @@ node_modules
 .env*.local
 .DS_Store
 .hq-clicks.json
+.hq-cache/

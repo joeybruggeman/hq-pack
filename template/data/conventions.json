@@ -1,0 +1,9 @@
+{
+  "brand": "",
+  "products": [],
+  "angles": [],
+  "formats": ["ugc", "studio", "before_after", "demo", "talking_head", "b_roll", "static"],
+  "hooks": ["question", "bold_claim", "visual_shock", "problem_callout", "curiosity"],
+  "pages": [],
+  "nextCode": 1
+}

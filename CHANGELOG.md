@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.0 (15 Dec 2026)
+
+- The creative library is the heart of the HQ: every ad creative from Google Drive with a permanent code (c001), tags
+  (product, angle, format, hook), a preview, a link to the original, and the Meta ads it ran in with spend and results.
+  Files stay in Drive; new ones go in an HQ inbox folder.
+- Naming rules: every ad gets a name (`BRAND_product_angle_page_code`) and a link with UTMs, ready to copy per creative
+  and page. Numbers, Landing pages shows visits, orders and revenue per page and per creative, next to Meta spend.
+- One fixed look for every HQ (the Stilo HQ look). The owner's own branding can come later, after a brand scan.
+- Gone: teammates and hiring, Market (proven ads and pages are in the AI with Joey reference library now), and the
+  buttons database. Fewer accounts on day one: GitHub and Vercel only.
+- New skill `hq-creatives`; `hq-numbers` adds landing pages; `hq-hire` is removed.
+
 ## 1.1.0 (December 2026)
 
 The HQ is now an app, not a page, and it opens on what the owner did not know:

@@ -1,15 +1,13 @@
 {
   "name": "hq",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev -p 3333",
     "build": "next build",
-    "start": "next start -p 3333",
-    "sync": "node scripts/sync.mjs"
+    "start": "next start -p 3333"
   },
   "dependencies": {
-    "@neondatabase/serverless": "1.2.2",
     "gray-matter": "4.0.3",
     "marked": "15.0.12",
     "next": "15.5.29",

@@ -1,6 +1,12 @@
 # data/
 
-Snapshots Claude writes for the HQ app. Never edit by hand.
+Snapshots Claude writes for the HQ app. Never edit by hand: ask Claude.
 
-- `numbers.json`: the owner's own numbers (shop and ads), pulled through Claude's official connectors by the `hq-numbers` skill. Refreshed at the start of every Chief of staff session and once a day.
-- `market.json`: what is proven in the owner's market (competitors, their longest-running ads, their pages, their reviews). Made during the install, refreshed every week by the `hq-numbers` skill.
+- `numbers.json`: shop and ad numbers, through Claude's official Shopify and Meta connectors (skill `hq-numbers`).
+  Refreshed once a day.
+- `pages.json`: landing page performance: Shopify sessions, orders and revenue per page and per creative code
+  (from the UTMs), next to Meta spend (skill `hq-numbers`).
+- `creatives.json`: the creative library: every ad creative with its code, tags, Drive link, preview and how it ran
+  on Meta (skill `hq-creatives`). Previews live in `public/files/creatives/`.
+- `conventions.json`: the naming rules: brand code, products, angles, formats, hooks, and the pages ads point to.
+  Every ad name and ad link is built from these (skill `hq-creatives`).

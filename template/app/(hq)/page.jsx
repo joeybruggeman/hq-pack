@@ -1,142 +1,84 @@
 import Link from "next/link";
-import { hqState } from "@/lib/db";
-import { brand, teammates, chief, needsYou, workFiles, withDecisions, requests, daysAgo, fmtDate } from "@/lib/hq";
-import { PageHead, NeedsList, AskForm, WorkGrid, Empty, Avatar, StatusPill } from "@/components/ui";
-import { Icon } from "@/components/Icon";
-import { numbers, market } from "@/lib/data";
+import { brand, needsYou } from "@/lib/hq";
+import { numbers, creatives, pages, money } from "@/lib/data";
+import { LIBRARY } from "@/lib/nav";
+import { PageHead, Empty, NeedsList, Status } from "@/components/ui";
 import { Kpis, Notes, Updated } from "@/components/numbers";
 import { Bars } from "@/components/Bars";
+import { Icon } from "@/components/Icon";
 
 export const metadata = { title: "Today" };
 
-export default async function Today() {
-  const state = await hqState();
-  const dbOn = state.on && !state.error;
-  const b = brand();
-  const people = teammates();
-  const work = withDecisions(workFiles(), state);
-  const needs = needsYou(state);
-  const openNeeds = needs.filter((n) => !n.done);
-  const waiting = work.filter((w) => w.waiting);
-  const week = work.filter((w) => daysAgo(w.date) <= 7);
-  const kept = work.filter((w) => ["kept", "picked"].includes(w.status));
-  const reqs = requests(state).filter((r) => r.status !== "done");
-  const n = numbers();
-  const m = market();
-  const day = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+function hello(name) {
+  const h = Number(new Date().toLocaleString("en-GB", { hour: "numeric", hour12: false, timeZone: "Europe/Brussels" }));
+  const part = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  return name ? `${part}, ${name}` : part;
+}
 
-  const stats = [
-    { label: "Waits for you", value: openNeeds.length + waiting.length, href: "/needs-you", hot: openNeeds.length + waiting.length > 0 },
-    { label: "New this week", value: week.length, href: "/library" },
-    { label: "Kept or picked", value: kept.length, href: "/log" },
-    { label: "Open requests", value: reqs.length, href: "/requests" },
-  ];
+export default function Today() {
+  const b = brand();
+  const n = numbers();
+  const lib = creatives();
+  const pg = pages();
+  const cur = n?.currency || "EUR";
+  const top = (lib?.items || []).filter((c) => c.perf?.spend).sort((a, z) => z.perf.spend - a.perf.spend).slice(0, 4);
+  const never = (lib?.items || []).filter((c) => c.status === "never").length;
+  const bestPage = pg?.items?.length ? [...pg.items].sort((a, z) => (z.orders || 0) - (a.orders || 0))[0] : null;
+  const date = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Brussels" });
 
   return (
     <div className="stack">
-      <PageHead eyebrow={day} title={b.owner ? `Hi ${b.owner}` : "Today"} sub={`What your team did, and what waits for you at ${b.name}.`} />
+      <PageHead eyebrow={date} title={hello(b.owner)} sub={`Your numbers, your creatives and what waits for you at ${b.name}.`} />
 
       {n ? (
         <>
           <Kpis n={n} />
-          <div className="cols">
+          <div className="cols wide-left">
             <section className="panel">
-              <div className="panel-head">
-                <h2>Sales per day</h2>
-                <Link href="/numbers" className="more">Numbers <Icon name="arrow" size={14} /></Link>
-              </div>
+              <div className="panel-head"><b>Sales per day</b><Link href="/numbers" className="muted small">Numbers <Icon name="arrow" size={12} /></Link></div>
               <Bars days={n.shop?.days} label="Sales per day" />
             </section>
             <Notes notes={n.notes} title="What changed" />
           </div>
+          <Updated when={n.updated} sources={null} />
         </>
       ) : (
-        <div className="stats">
-          {stats.map((s) => (
-            <Link key={s.label} href={s.href} className={`stat${s.hot ? " hot" : ""}`}>
-              <span className="eyebrow">{s.label}</span>
-              <span className="statn">{s.value}</span>
-            </Link>
-          ))}
-        </div>
+        <Empty icon="chart" title="No numbers yet">Tell Claude: “connect my shop and my ads”. It uses Claude's official Shopify and Meta connectors, read only.</Empty>
       )}
 
       <div className="cols">
-        <div className="stack">
-          <section className="panel">
-            <div className="panel-head">
-              <h2>Waiting for your pick</h2>
-              <Link href="/library?status=waiting" className="more">All <Icon name="arrow" size={14} /></Link>
-            </div>
-            {waiting.length ? (
-              <ul className="rows">
-                {waiting.slice(0, 5).map((w) => (
-                  <li key={w.id}>
-                    <Link href={`/w/${w.id}`} className="row-link">
-                      <Avatar name={w.by} size="sm" />
-                      <span className="row-main">
-                        <b>{w.title}</b>
-                        <small>{w.by} · {fmtDate(w.date)}{w.options.length ? ` · ${w.options.length} options` : ""}</small>
-                      </span>
-                      <StatusPill status={w.status} picked={w.picked} />
-                    </Link>
-                  </li>
+        <section className="panel">
+          <div className="panel-head"><b>Waiting for you</b></div>
+          <NeedsList items={needsYou()} />
+        </section>
+        <section className="panel">
+          <div className="panel-head"><b>Creatives</b><Link href="/creatives" className="muted small">Library <Icon name="arrow" size={12} /></Link></div>
+          {lib?.items?.length ? (
+            <>
+              <p className="small muted">{lib.items.length} in the library · {never} never used in an ad{bestPage ? ` · best page: ${bestPage.name || bestPage.path} (${bestPage.orders} orders)` : ""}</p>
+              <div className="minigrid">
+                {top.map((c) => (
+                  <Link key={c.code} href={`/creatives/${c.code}`} className="mini">
+                    {c.thumb ? <img src={c.thumb} alt={c.code} /> : <span className="noimg"><Icon name="image" /></span>}
+                    <span><b>{c.code}</b> {money(c.perf.spend, cur)}</span>
+                    <Status status={c.status} />
+                  </Link>
                 ))}
-              </ul>
-            ) : (
-              <Empty icon="check" title="All picked">New proposals from your team show up here.</Empty>
-            )}
-          </section>
-
-          <section className="panel">
-            <div className="panel-head">
-              <h2>Needs you</h2>
-              <Link href="/needs-you" className="more">All <Icon name="arrow" size={14} /></Link>
-            </div>
-            <NeedsList items={needs} dbOn={dbOn} />
-          </section>
-        </div>
-
-        <div className="stack">
-          <section className="panel">
-            <AskForm people={people} dbOn={dbOn} />
-          </section>
-          <section className="panel">
-            <div className="panel-head">
-              <h2>Your team</h2>
-              <Link href="/team/hire" className="more">Hire <Icon name="plus" size={14} /></Link>
-            </div>
-            <ul className="rows">
-              {[chief(), ...people].filter(Boolean).map((p) => {
-                const last = work.find((w) => w.who === p.slug);
-                return (
-                  <li key={p.slug}>
-                    <Link href={p.role === "chief-of-staff" ? "/team" : `/t/${p.slug}`} className="row-link">
-                      <Avatar name={p.name} size="sm" />
-                      <span className="row-main">
-                        <b>{p.name}</b>
-                        <small>{p.role === "chief-of-staff" ? "Runs the team, your one contact" : last ? `Last: ${last.title}` : p.title}</small>
-                      </span>
-                      {p.role === "chief-of-staff" ? null : <span className="muted small">{p.title}</span>}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        </div>
+              </div>
+            </>
+          ) : (
+            <Empty icon="image" title="No creatives yet">Tell Claude: “set up my creative library”.</Empty>
+          )}
+        </section>
       </div>
 
-      {m?.takeaways?.length ? <Notes notes={m.takeaways.slice(0, 3)} title="From your market" more={{ href: "/market", label: "Market" }} /> : null}
-
-      <section>
-        <div className="panel-head bare">
-          <h2>Latest from the team</h2>
-          <Link href="/library" className="more">Library <Icon name="arrow" size={14} /></Link>
+      <section className="panel tint-band">
+        <div>
+          <b>Need ideas that already work?</b>
+          <p className="small">Proven ads and landing pages from established brands, and every skill you can install, in the AI with Joey library.</p>
         </div>
-        {work.length ? <WorkGrid items={work.slice(0, 6)} /> : <Empty icon="folder" title="Nothing yet">Work from your teammates lands here.</Empty>}
+        <a className="pill-btn dark" href={LIBRARY} target="_blank" rel="noreferrer">Open the library <Icon name="external" size={13} /></a>
       </section>
-      {n ? <Updated when={n.updated} sources="your shop and ads" /> : null}
     </div>
   );
 }

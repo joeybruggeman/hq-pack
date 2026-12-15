@@ -1,6 +1,7 @@
 # HQ pack
 
-Your own HQ: one place that knows your business, and a team of Claude teammates that works from it, led by your Chief of staff.
+Your own HQ: one place with your numbers, your landing pages and all your ad creatives, in a clean library with a code,
+tags and how each one ran. Claude builds it and keeps it fresh; you open it on your phone.
 
 Made for members of the AI with Joey community.
 
@@ -12,7 +13,8 @@ Open the Claude desktop app, go to Code, open an empty folder called `HQ`, and p
 
 ## What is in here
 
-- `skills/`: hq-install (day one), hq-hire (add a teammate), hq-update (put changes online, get a new version).
+- `skills/`: hq-install (day one), hq-numbers (shop, ads and landing pages through Claude's official connectors),
+  hq-creatives (naming rules and the creative library from Google Drive), hq-update (put changes online, get a new version).
 - `template/`: the starting point of every HQ.
 - `tools/`: small helper scripts the skills use.
 
