@@ -88,7 +88,7 @@ Shop, through the Shopify connector's read-only GraphQL tool. The last 28 full d
 
 - per day: `FROM sales SHOW orders, total_sales, taxes GROUP BY day SINCE -28d UNTIL yesterday ORDER BY day`
 - units per day: `FROM sales SHOW quantity_ordered GROUP BY day, product_variant_id SINCE -7d UNTIL yesterday ORDER BY day LIMIT 1000`,
-  then -14d to -8d, and so on. Skip rows without a variant id. Exactly 1000 rows means it was cut off: take fewer days at a time.
+  then `SINCE -14d UNTIL -7d`, and so on (`UNTIL -7d` stops the day before, so no day is missed or counted twice). Skip rows without a variant id. Exactly 1000 rows means it was cut off: take fewer days at a time.
 - the products that sold: `nodes(ids: ["gid://shopify/ProductVariant/<id>", ...]) { ... on ProductVariant { id title price product { title } inventoryItem { unitCost { amount } } } }`.
 
 Ads, through the Meta Ads connector: `level: ad_account`, field `amount_spent`, the same days, `time_increment: "1"`. If the

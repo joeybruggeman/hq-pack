@@ -2,7 +2,7 @@
 
 ## 2.1.1 (December 2026)
 
-- The Profit page now includes yesterday. It stopped one day too early.
+- The Profit page now includes yesterday. It stopped one day too early, and older weeks could miss a day.
 - The link CTR on a creative shows the right percentage.
 
 ## 2.1.0 (December 2026)
