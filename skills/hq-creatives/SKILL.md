@@ -101,7 +101,7 @@ thumbnail and link, last 30 days. For each ad, find its creative, in this order:
    short list and ask the owner (show both images).
 
 Write per creative `ads` (`id`, `name`, `status`, `url`) and `perf` for the window (`window`, `spend`, `purchases`,
-`ctr`, plus `sessions` and `orders` from `data/pages.json` for its code when that exists). `status` follows from the ads:
+`ctr` as a fraction (Meta says 1.48%: write 0.0148), plus `sessions` and `orders` from `data/pages.json` for its code when that exists). `status` follows from the ads:
 an active ad = `live`, only stopped ads = `stopped`, none = `never`.
 
 **Old ad names**: ads named before the rules can be renamed to the convention. Renaming a live ad is safe (its link is

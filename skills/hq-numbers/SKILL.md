@@ -79,15 +79,15 @@ Add one note to `data/numbers.json` about the best and the weakest page when the
 What is really left. The app does the arithmetic (`lib/profit.js`); you only write what the shop and Meta say, and what
 the owner says things cost. Never calculate profit in your head and never fill in a cost yourself.
 
-**Which orders.** First time only: `FROM sales SHOW orders, total_sales GROUP BY sales_channel SINCE -28d UNTIL -1d`. If
+**Which orders.** First time only: `FROM sales SHOW orders, total_sales GROUP BY sales_channel SINCE -28d UNTIL yesterday`. If
 there are wholesale or draft orders, ask: "I see N draft or wholesale orders. Leave them out, so you see what your webshop
 and ads earn?" On yes, add `WHERE sales_channel NOT IN ('Draft Orders', ...)` to both queries below, write the names in
 `exclude_channels` in `data/costs.json`, and use that every time.
 
 Shop, through the Shopify connector's read-only GraphQL tool. The last 28 full days, never today (its ad spend is not complete):
 
-- per day: `FROM sales SHOW orders, total_sales, taxes GROUP BY day SINCE -28d UNTIL -1d ORDER BY day`
-- units per day: `FROM sales SHOW quantity_ordered GROUP BY day, product_variant_id SINCE -7d UNTIL -1d ORDER BY day LIMIT 1000`,
+- per day: `FROM sales SHOW orders, total_sales, taxes GROUP BY day SINCE -28d UNTIL yesterday ORDER BY day`
+- units per day: `FROM sales SHOW quantity_ordered GROUP BY day, product_variant_id SINCE -7d UNTIL yesterday ORDER BY day LIMIT 1000`,
   then -14d to -8d, and so on. Skip rows without a variant id. Exactly 1000 rows means it was cut off: take fewer days at a time.
 - the products that sold: `nodes(ids: ["gid://shopify/ProductVariant/<id>", ...]) { ... on ProductVariant { id title price product { title } inventoryItem { unitCost { amount } } } }`.
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.1 (December 2026)
+
+- The Profit page now includes yesterday. It stopped one day too early.
+- The link CTR on a creative shows the right percentage.
+
 ## 2.1.0 (December 2026)
 
 - **Profit:** a page under Numbers with what is really left per day and per order, after VAT, products, shipping, fees and
