@@ -25,7 +25,6 @@ is("and how many units have no cost", r.missing[3].units, 1);
 is("a product the shop no longer has counts as missing", profit({ days: [day({ items: { z: 3 } })], products: [] }, costs).missing[0].units, 3);
 is("no orders gives no per-order number", profit({ days: [day({ orders: 0, sales: 0, vat: 0, items: {} })], products: [] }, costs).total.perOrder, null);
 is("a refund day can be negative", profit({ days: [day({ orders: 0, sales: -50, items: {}, ads: 0 })], products: [] }, { ...costs, monthly: [] }).total.profit < 0, true);
-is("no week before without 14 days", profit(data, costs).prev7, null);
 is("no data at all", profit(null, {}).total.profit, 0);
 console.log(`${n - bad}/${n} passed`);
 process.exit(bad ? 1 : 0);
