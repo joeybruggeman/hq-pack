@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.1 (December 2026)
+
+- More than one Shopify store? The install can switch to the right one.
+- More than one brand in one Meta ad account? Give the word that is in your campaign names, and only those ads count.
+
 ## 2.4.0 (December 2026)
 
 - **From visit to order** on Performance: how many visits added to cart, reached the checkout and finished it, like in Shopify.

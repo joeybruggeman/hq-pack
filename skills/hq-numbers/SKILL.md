@@ -9,8 +9,9 @@ The HQ website cannot call Claude's connectors itself. You read the data through
 
 ## 1. Connect (first time only)
 
-- **Shop (Shopify):** check the official Shopify connector is there (its `store_info` tool). If not: "In the Claude app: Settings, Connectors, find **Shopify**, click Connect and sign in to your store. Tell me when it says connected." Then call `store_info` and check the store name matches `hq/business.md`. If it is **another store**, stop: say "Claude is connected to <store>, not to this one. Connect this store in Settings, Connectors, or skip the shop for now?" Never load the numbers of another store into this HQ. Another shop system: use its official connector if Claude has one; otherwise skip the shop numbers and say so in one line.
+- **Shop (Shopify):** check the official Shopify connector is there (its `store_info` tool). If not: "In the Claude app: Settings, Connectors, find **Shopify**, click Connect and sign in to your store. Tell me when it says connected." Then call `store_info` and check the store name matches `hq/business.md`. If it is **another store**, stop: say "Claude is connected to <store>, not to this one. Shall I switch to this store, or skip the shop for now? Switching logs Claude out of <store>; you can switch back any time." On "switch": call the connector's `switch-shop` tool, then `store_info`; that opens the Shopify login, where they pick this store. Check the name again. If the login does not open: Settings, Connectors, Shopify, disconnect and connect again with this store. Never load the numbers of another store into this HQ. Another shop system: use its official connector if Claude has one; otherwise skip the shop numbers and say so in one line.
 - **Ads (Meta):** check the official Meta Ads connector (its `ads_get_ad_accounts` tool). If not: "Settings, Connectors, **Meta Ads**, Connect, log in with Facebook and approve." Then read their ad accounts (all pages) and look for the one that matches this business by name. Found: "I found the ad account <name>. Is that the one?" Not found: ask for the name or number of the account. Never print the whole list: it can hold accounts of clients or other brands. Write it in `hq/business.md` frontmatter as `meta_ad_account: <id>`.
+  **More than one brand in that account?** Look at the campaign names of the last 90 days. If they clearly belong to several brands (or the owner says so), ask which word is in the campaign names of this business and write it as `meta_campaigns: <word>`. Show only the names you need for the question.
 - No pasted keys, no developer apps. If the owner does not run Meta ads, skip it.
 
 ## 2. Numbers (daily)
@@ -27,7 +28,10 @@ Shop, through the Shopify connector's read-only GraphQL tool (ShopifyQL keeps th
 The first time you read all 90 days. After that read only the last 7 days and today, replace those rows in the file, and drop
 rows older than 90 days. The same goes for the ads, the profit and every other list with days.
 
-Ads, through the Meta Ads connector (`ads_get_ad_entities`, account from `meta_ad_account`):
+Ads, through the Meta Ads connector (`ads_get_ad_entities`, account from `meta_ad_account`).
+**With `meta_campaigns` in `hq/business.md`**, in every Meta read of every HQ skill: never use `level: ad_account` (it adds up all brands). Use
+`level: campaign` with `filtering: [{ field: "name", operator: "CONTAIN", value: ["<word>"] }]` and add the campaigns up per day (days without a row are 0);
+at `level: ad` filter on `campaign.name` in the same way. Without it:
 
 - `level: ad_account`, fields `amount_spent, omni_purchase, omni_purchase_values`, `time_range` from 90 days ago until today, `time_increment: "1"`: per day;
 - `level: ad`, fields `name, amount_spent, omni_purchase`, `sort: amount_spent_descending`, `limit: 8`: where the money went. Once per

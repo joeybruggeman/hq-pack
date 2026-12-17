@@ -91,7 +91,7 @@ start of each file name (c014 final_v3_couch.mp4)? Then you find any creative in
 
 ## 4. Link creatives to their Meta ads
 
-With the **Meta Ads** connector (`ads_get_ad_entities`, account from `meta_ad_account` in `hq/business.md`), level `ad`,
+With the **Meta Ads** connector (`ads_get_ad_entities`, account from `meta_ad_account` in `hq/business.md`; with `meta_campaigns` there, only ads whose `campaign.name` contains that word), level `ad`,
 fields `name, status, effective_status, amount_spent, inline_link_clicks, omni_purchase, ctr` plus the creative's
 thumbnail and link, last 30 days. For each ad, find its creative, in this order:
 
