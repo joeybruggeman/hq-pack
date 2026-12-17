@@ -520,3 +520,13 @@ code { font-family: var(--mono); font-size: 12.5px; background: var(--soft); pad
   .money .num { padding-left: 12px; }
   .money input { width: 76px; }
 }
+
+/* ---------- notifications on the phone ---------- */
+.notify { display: flex; align-items: center; gap: 14px; padding: 16px 18px; }
+.notify > div { flex: 1; min-width: 0; }
+.notify p { margin: 2px 0 0; color: var(--body); }
+.notify .nav-ico { flex: 0 0 auto; }
+.pill-btn:disabled { opacity: .55; cursor: default; }
+@media (max-width: 600px) { .notify { flex-wrap: wrap; align-items: flex-start; } .notify .pill-btn { width: 100%; justify-content: center; } }
+.notify-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; font-size: 13px; color: var(--muted); }
+.notify-foot button { background: none; border: 0; padding: 8px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; color: inherit; }

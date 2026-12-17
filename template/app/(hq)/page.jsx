@@ -8,6 +8,7 @@ import { Period } from "@/components/Period";
 import { choice, now } from "@/lib/today";
 import { Bars } from "@/components/Bars";
 import { Icon } from "@/components/Icon";
+import { Notify } from "@/components/Notify";
 
 export const metadata = { title: "Today" };
 
@@ -33,6 +34,7 @@ export default async function Today() {
       <PageHead eyebrow={date} title={hello(b.owner)} sub={`Your numbers, your creatives and what waits for you at ${b.name}.`}>
         {n ? <Period p={n.p} /> : null}
       </PageHead>
+      <Notify />
 
       {n ? (
         <>
@@ -84,6 +86,7 @@ export default async function Today() {
         </div>
         <a className="pill-btn dark" href={LIBRARY} target="_blank" rel="noreferrer">Open the library <Icon name="external" size={13} /></a>
       </section>
+      <Notify place="foot" />
     </div>
   );
 }

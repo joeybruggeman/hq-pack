@@ -1,6 +1,6 @@
 ---
 name: hq-numbers
-description: Fills and refreshes the numbers in an owner's HQ through Claude's official connectors (Shopify, Meta Ads), never with pasted keys. Numbers (data/numbers.json) are shop sales and Meta ads; profit (data/profit.json with the owner's costs in data/costs.json) is what is left per day after VAT, products, shipping, fees and ads; landing pages (data/pages.json) are visits, orders and revenue per page and per creative code, read from the UTMs in the ad links, next to Meta spend. Also connects the shop and ads the first time. TRIGGER when the owner says "connect my shop", "connect my ads", "refresh my numbers", "how are my landing pages doing", "show my real profit", "what do I really earn", pastes a message with costs from the Profit page, during hq-install, at the start of a session when data/numbers.json is older than a day, or from the daily scheduled refresh.
+description: Fills and refreshes the numbers in an owner's HQ through Claude's official connectors (Shopify, Meta Ads), never with pasted keys. Numbers (data/numbers.json) are shop sales and Meta ads; profit (data/profit.json with the owner's costs in data/costs.json) is what is left per day after VAT, products, shipping, fees and ads; landing pages (data/pages.json) are visits, orders and revenue per page and per creative code, read from the UTMs in the ad links, next to Meta spend. Also connects the shop and ads the first time. TRIGGER when the owner says "connect my shop", "connect my ads", "refresh my numbers", "how are my landing pages doing", "show my real profit", "what do I really earn", pastes a message with costs from the Profit page, during hq-install, at the start of a session when data/numbers.json is older than a day, or from the daily scheduled refresh. Also sets up the daily notification on their phone: "set up notifications for my HQ".
 ---
 
 # Numbers, profit and landing pages
@@ -159,4 +159,28 @@ shipping is an average per order.
 
 ## 6. Keep it fresh
 
-After the first run, offer once: "Shall I refresh your numbers every morning at 7?" On yes, create a scheduled task in the Claude app (in this HQ folder) with the prompt: "Use the hq-numbers skill: refresh the numbers, the profit and the landing pages, then the hq-creatives skill: pick up new files in the HQ inbox and new ads, then refresh my own pages (the `refresh` line of each page in data/own-pages.json), then push." Claude also refreshes at the start of a session when `data/numbers.json` is older than a day.
+After the first run, offer once: "Shall I refresh your numbers every morning at 7?" On yes, create a scheduled task in the Claude app (in this HQ folder) with the prompt: "Use the hq-numbers skill: refresh the numbers, the profit and the landing pages, then the hq-creatives skill: pick up new files in the HQ inbox and new ads, then refresh my own pages (the `refresh` line of each page in data/own-pages.json), then push, wait a minute and run `node lib/notify.mjs`." Claude also refreshes at the start of a session when `data/numbers.json` is older than a day.
+
+## 7. A notification on their phone
+
+Yesterday's sales, orders and ad spend on their lock screen, once a day, after the refresh. On "set up notifications for my HQ",
+or offer it once when the HQ is online and the daily refresh is on.
+
+**Set it up (once, in the HQ folder, only when `data/notify.json` does not exist).** It needs a small private storage in their own
+Vercel account, which remembers which phones said yes. Tell them that in one line and get their yes.
+
+1. Vercel overwrites `.env.local` in this step and the password lives there. Keep a copy and put it back, in one go, and show nothing of either file:
+   `cp .env.local .env.keep.local && npx --yes vercel@54.14.2 blob create-store <project name> --access private --yes > /dev/null 2>&1; mv .env.keep.local .env.local && git checkout .gitignore`
+2. Check: `grep -c '^HQ_PASSWORD=' .env.local` gives 1, and `npx --yes vercel@54.14.2 env ls` lists `BLOB_READ_WRITE_TOKEN` (the name is enough).
+3. Write `data/notify.json`: `{ "address": "https://<their HQ address>" }`. Commit and push: the storage only works after this new deploy.
+4. After a minute run `node lib/notify.mjs`. "No phone has notifications on." means it works.
+
+**Then they do this on their phone:** "Open your HQ from your home screen, not in Safari. On Today, tap Turn on notifications, then Allow.
+Tap Send a test and lock your phone." An iPhone only allows this from the home screen (iOS 16.4 or newer).
+
+**Every day:** after the push, wait a minute and run `node lib/notify.mjs`. It sends once per day, only when yesterday is in the numbers,
+and says in one line what it did. If the daily refresh was set up before, add that line to its prompt.
+
+- The computer must be on for the refresh, so also for the notification.
+- It stops when they tap Turn off at the bottom of Today. If nothing arrives: turn it off and on again, and check Settings, Notifications on the phone.
+- Never send anything else with it unless the owner asks for it.

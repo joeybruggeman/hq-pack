@@ -50,7 +50,7 @@ export function numbers(pick, now) {
   return { ...n, p, loaded, kpi, buyers, days: mine, chart, funnel, hasVisits: all.some((d) => d.sessions != null), hasAds: Boolean(n.ads?.days?.length || n.ads?.weeks?.length) };
 }
 
-const numbersFile = cache(() => readJson("numbers.json"));
+export const numbersFile = cache(() => readJson("numbers.json"));
 const total = (list, k) => list.reduce((a, d) => a + (Number(d[k]) || 0), 0);
 
 /** Ad spend in these days. A snapshot from before 2.2 only has weeks: then only whole weeks can be counted. */

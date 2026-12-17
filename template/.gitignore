@@ -5,3 +5,4 @@ node_modules
 .DS_Store
 .hq-clicks.json
 .hq-cache/
+.hq-notified

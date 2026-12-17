@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.0 (December 2026)
+
+- Notifications on your phone: yesterday's sales, orders and ad spend, after the daily refresh. Tell Claude "set up notifications for my HQ", then turn them on from Today (open your HQ from the home screen).
+
 ## 2.4.2 (December 2026)
 
 - The Look page in the Brand book opens again, with your colours, your logo and your own fonts.
