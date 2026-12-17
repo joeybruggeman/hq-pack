@@ -1,5 +1,5 @@
 "use client";
-// Numbers, Profit: the result and the owner's costs on one page. Changing a cost shows its effect at once. The HQ has no
+// Performance, Profit: the result and the owner's costs on one page. Changing a cost shows its effect at once. The HQ has no
 // database, so "save" copies one message for Claude, who writes data/costs.json. Until then the draft stays in this browser.
 import { useEffect, useMemo, useState } from "react";
 import { profit, num, unitCost } from "@/lib/profit";
@@ -36,7 +36,7 @@ function Field({ label, hint, value, onChange, unit }) {
   );
 }
 
-function Days({ days, fmt }) {
+function Days({ days, p, fmt }) {
   const max = Math.max(0, ...days.map((d) => d.profit));
   const min = Math.min(0, ...days.map((d) => d.profit));
   const span = max - min || 1;
@@ -49,7 +49,7 @@ function Days({ days, fmt }) {
         {days.map((d, i) => {
           const h = Math.max((Math.abs(d.profit) / span) * H, 0.8);
           return (
-            <rect key={d.date} x={i * w + w * 0.15} y={d.profit >= 0 ? zero - h : zero} width={w * 0.7} height={h} className={d.profit >= 0 ? "bar up" : "bar down"}>
+            <rect key={d.date} x={i * w + w * 0.15} y={d.profit >= 0 ? zero - h : zero} width={w * 0.7} height={h} className={`bar ${d.profit >= 0 ? "up" : "down"}${d.date < p.from ? " off" : ""}`}>
               <title>{`${d.date}: ${fmt.format(d.profit)}`}</title>
             </rect>
           );
@@ -61,7 +61,8 @@ function Days({ days, fmt }) {
   );
 }
 
-export function ProfitBoard({ data, saved }) {
+// `data` is the whole file (for the list of products), `days` the days the owner picked, `before` the same number of days before that.
+export function ProfitBoard({ data, p, days, before, chart, saved }) {
   const cur = data.currency || "EUR";
   const c2 = cents(cur);
   const c0 = whole(cur);
@@ -91,7 +92,9 @@ export function ProfitBoard({ data, saved }) {
   }, [changed]);
 
   const set = (k) => (v) => edit({ ...costs, [k]: v });
-  const r = useMemo(() => profit(data, costs), [data, costs]);
+  const r = useMemo(() => profit({ ...data, days }, costs), [data, days, costs]);
+  const prev = useMemo(() => (before ? profit({ ...data, days: before }, costs).total : null), [data, before, costs]);
+  const bars = useMemo(() => profit({ ...data, days: chart }, costs).days, [data, chart, costs]);
   const t = r.total;
   const units = useMemo(() => {
     const m = {};
@@ -105,9 +108,11 @@ export function ProfitBoard({ data, saved }) {
   }, [data, units]);
 
   const rate = num(costs.vat?.rate);
-  const recorded = (data.days || []).reduce((a, d) => a + (d.vat || 0), 0);
+  const recorded = days.reduce((a, d) => a + (d.vat || 0), 0);
   const monthly = costs.monthly || [];
-  const week = r.prev7 && r.prev7.profit > 0 ? Math.round(((r.last7.profit - r.prev7.profit) / r.prev7.profit) * 100) : null;
+  const diff = prev && prev.profit > 0 ? Math.round(((t.profit - prev.profit) / prev.profit) * 100) : null;
+  const span = t.days === 1 ? p.label : `${t.days} days`;
+  const these = t.days === 1 ? "on this day" : `in these ${t.days} days`;
   const ready = !r.missing.length;
   const rows = [
     ["Sales", t.sales, "what buyers paid, VAT and shipping included"],
@@ -139,8 +144,8 @@ export function ProfitBoard({ data, saved }) {
       ) : null}
 
       <div className="stats">
-        <div className="stat"><span className="eyebrow">{ready ? "Profit" : "Left so far"}, last 7 days</span><span className={`statn${r.last7.profit < 0 ? " bad-text" : ""}`}>{c0.format(r.last7.profit)}</span><span className="statsub">{week !== null ? <><span className={`delta ${week >= 0 ? "good" : "bad"}`}>{week >= 0 ? "▲" : "▼"} {Math.abs(week)}%</span><span className="muted"> vs week before</span></> : <span className="muted">{r.last7.orders} orders</span>}</span></div>
-        <div className="stat"><span className="eyebrow">{ready ? "Profit" : "Left so far"}, {t.days} days</span><span className={`statn${t.profit < 0 ? " bad-text" : ""}`}>{c0.format(t.profit)}</span><span className="statsub muted">{pct(t.margin)} of sales without VAT</span></div>
+        <div className="stat"><span className="eyebrow">{ready ? "Profit" : "Left so far"}</span><span className={`statn${t.profit < 0 ? " bad-text" : ""}`}>{c0.format(t.profit)}</span><span className="statsub">{diff !== null ? <><span className={`delta ${diff >= 0 ? "good" : "bad"}`}>{diff >= 0 ? "▲" : "▼"} {Math.abs(diff)}%</span><span className="muted"> vs {p.prev.label}</span></> : <span className="muted">{t.orders} {t.orders === 1 ? "order" : "orders"}</span>}</span></div>
+        <div className="stat"><span className="eyebrow">Margin</span><span className={`statn${t.margin < 0 ? " bad-text" : ""}`}>{pct(t.margin)}</span><span className="statsub muted">of sales without VAT</span></div>
         <div className="stat"><span className="eyebrow">{ready ? "Profit" : "Left so far"} per order</span><span className="statn">{t.perOrder === null ? "n/a" : c2.format(t.perOrder)}</span><span className="statsub muted">after ads and fixed costs</span></div>
         <div className="stat"><span className="eyebrow">Most you can pay in ads</span><span className="statn">{!ready || t.maxAdsPerOrder === null ? "?" : c2.format(t.maxAdsPerOrder)}</span><span className="statsub muted">{ready ? "per order, before you lose money." : "Fill in your costs to see it."} You pay {t.adsPerOrder === null ? "n/a" : c2.format(t.adsPerOrder)} now</span></div>
       </div>
@@ -148,12 +153,12 @@ export function ProfitBoard({ data, saved }) {
       <div className="cols">
         <section className="panel">
           <div className="panel-head"><h2>{ready ? "Profit" : "Left so far"} per day</h2></div>
-          {r.days.length ? <Days days={r.days} fmt={c0} /> : null}
+          {bars.length ? <Days days={bars} p={p} fmt={c0} /> : null}
         </section>
         <section className="panel">
           <div className="panel-head"><h2>Where the money goes</h2></div>
           <table className="money">
-            <thead><tr><th /><th className="num">{t.days} days</th><th className="num">Average order</th></tr></thead>
+            <thead><tr><th /><th className="num">{span}</th><th className="num">Average order</th></tr></thead>
             <tbody>
               {rows.map(([label, v, sub]) => (
                 <tr key={label}><td>{label}{sub ? <small className="muted">{sub}</small> : null}</td><td className="num">{c0.format(v)}</td><td className="num">{t.orders ? c2.format(v / t.orders) : "n/a"}</td></tr>
@@ -175,9 +180,9 @@ export function ProfitBoard({ data, saved }) {
           </label>
           <label className={costs.vat?.mode === "shopify" ? "pick on" : "pick"}>
             <input type="radio" name="vat" checked={costs.vat?.mode === "shopify"} onChange={() => edit({ ...costs, vat: { mode: "shopify" } })} />
-            <span><b>Use the VAT Shopify recorded</b><small className="muted">{c0.format(recorded)} in these {t.days} days. Only when your tax settings in Shopify are right for every country.</small></span>
+            <span><b>Use the VAT Shopify recorded</b><small className="muted">{c0.format(recorded)} {these}. Only when your tax settings in Shopify are right for every country.</small></span>
           </label>
-          {costs.vat?.mode === "rate" ? <Field label="VAT rate" unit="%" value={costs.vat.rate} onChange={(v) => edit({ ...costs, vat: { mode: "rate", rate: v } })} hint={rate !== null ? `${c0.format(t.vat)} in these ${t.days} days. Shopify recorded ${c0.format(recorded)}.` : "For example 21"} /> : null}
+          {costs.vat?.mode === "rate" ? <Field label="VAT rate" unit="%" value={costs.vat.rate} onChange={(v) => edit({ ...costs, vat: { mode: "rate", rate: v } })} hint={rate !== null ? `${c0.format(t.vat)} ${these}. Shopify recorded ${c0.format(recorded)}.` : "For example 21"} /> : null}
         </div>
 
         <h3 className="cost-h">Per order</h3>
@@ -192,7 +197,7 @@ export function ProfitBoard({ data, saved }) {
         <p className="small muted">What one unit costs you. Costs you filled in at Shopify (Products, Cost per item) are already here.</p>
         {products.length ? (
           <table className="money products">
-            <thead><tr><th>Product</th><th className="num">Sold</th><th className="num">Price</th><th className="num">Costs you</th></tr></thead>
+            <thead><tr><th>Product</th><th className="num">Sold in {(data.days || []).length} days</th><th className="num">Price</th><th className="num">Costs you</th></tr></thead>
             <tbody>
               {products.map((p) => {
                 const own = costs.products?.[p.id];

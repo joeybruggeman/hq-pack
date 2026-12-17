@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.0 (December 2026)
+
+- **Date filter** on Today and on every Performance page: Today, Yesterday, 7, 14 or 30 days, Max (90 days) or your own dates.
+  The tiles compare with the same number of days before.
+- **Numbers is now called Performance** in the menu.
+- Ads show a row per day up to two weeks, and a row per week after that.
+- After this update, tell Claude "refresh my numbers" once. Until then the filter only has the 28 days that were loaded before.
+
 ## 2.1.2 (December 2026)
 
 - On a wide screen the pages are now in the middle instead of on the left.

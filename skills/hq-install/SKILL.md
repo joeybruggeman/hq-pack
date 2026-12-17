@@ -96,7 +96,7 @@ Say: "Now we put your HQ online, behind a password, so it is on your phone. Two 
 9. **Deploy.** `npx --yes vercel@54.14.2 deploy --prod --yes`. Their address is `https://<slug>-hq.vercel.app` (check the output; use the production alias it prints).
 10. **Check it.** `curl -s -o /dev/null -w "%{http_code}" https://<address>/login` must give 200. If every page gives 500 with `MIDDLEWARE_INVOCATION_FAILED`, Vercel did not see it is a Next.js site: check `vercel.json` (with `"framework": "nextjs"`) is in the HQ, commit, push, wait a minute, check again.
    From now on every push updates the HQ by itself in about a minute. Check after that minute, not right away.
-11. Send the link: "Your HQ is live: <link>. Open it on your phone, log in, then tap Share and **Add to Home Screen**. The menu has Today, Numbers, Creatives, your Brand book and the Log."
+11. Send the link: "Your HQ is live: <link>. Open it on your phone, log in, then tap Share and **Add to Home Screen**. The menu has Today, Performance, Creatives, your Brand book and the Log."
 
 Day one is not done until this works. If it fails, the HQ still works on this computer (`npm run dev`, then http://localhost:3333) so the session can go on, but come back to this step before the end.
 

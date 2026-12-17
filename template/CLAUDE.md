@@ -45,7 +45,7 @@ folder in Drive with the `hq-creatives` skill. Tell the owner in a few lines wha
 
 - Every creative has a permanent code (`c014`). It gets its code before it goes into any ad.
 - Ad name: `BRAND_product_angle_page_code`. Ad link: the page plus `utm_source=meta&utm_medium=paid&utm_campaign=BRAND_product_angle&utm_content=code`.
-  The HQ shows both per creative and page, with a copy button. That is how Numbers, Landing pages knows what sold.
+  The HQ shows both per creative and page, with a copy button. That is how Performance, Landing pages knows what sold.
 - Renaming a live ad is safe; changing its link is not.
 
 ## Logging

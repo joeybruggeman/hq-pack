@@ -15,7 +15,7 @@ export function navSections() {
       items: [
         { key: "today", label: "Today", icon: "sun", tint: "butter", href: "/", exact: true, badge: open, tabs: [] },
         {
-          key: "numbers", label: "Numbers", icon: "chart", tint: "blue", href: "/numbers",
+          key: "numbers", label: "Performance", icon: "chart", tint: "blue", href: "/numbers",
           tabs: [
             { href: "/numbers", label: "Shop", exact: true },
             { href: "/numbers/profit", label: "Profit" },

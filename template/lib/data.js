@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { cache } from "react";
+import { around, inside, period, span } from "@/lib/period";
 
 function readJson(name) {
   try {
@@ -11,34 +12,50 @@ function readJson(name) {
   }
 }
 
-export const numbers = cache(() => {
-  const n = readJson("numbers.json");
+// The numbers for the days the owner picked (lib/period.js). `pick` is what lib/today.js reads from the date filter.
+export function numbers(pick, now) {
+  const n = numbersFile();
   if (!n) return null;
-  const days = n.shop?.days || [];
-  // The day the numbers were loaded was not over yet: leave it out, so every figure and the chart use the same full days.
-  const loaded = String(n.updated || new Date().toISOString()).slice(0, 10);
-  const done = days.filter((d) => d.date < loaded);
-  const sum = (list, k) => list.reduce((a, d) => a + (Number(d[k]) || 0), 0);
-  const last7 = done.slice(-7);
-  const prev7 = done.slice(-14, -7);
-  const weeks = n.ads?.weeks || [];
-  const lastWeek = weeks[weeks.length - 1];
-  const prevWeek = weeks[weeks.length - 2];
-  const kpi = {
-    sales: sum(last7, "sales"),
-    salesPrev: sum(prev7, "sales"),
-    orders: sum(last7, "orders"),
-    ordersPrev: sum(prev7, "orders"),
-    spend: lastWeek ? lastWeek.spend : null,
-    spendPrev: prevWeek ? prevWeek.spend : null,
-  };
+  const all = n.shop?.days || [];
+  const loaded = String(n.updated || now).slice(0, 10);
+  const p = period(pick, all, loaded, now);
+  const sales = (r) => (r ? total(inside(all, r), "sales") : null);
+  const orders = (r) => (r ? total(inside(all, r), "orders") : null);
+  const now_ = p.missing ? null : p;
+  const a = adsIn(n.ads, now_);
+  const b = adsIn(n.ads, p.prev);
+  const kpi = { sales: sales(now_), salesPrev: sales(p.prev), orders: orders(now_), ordersPrev: orders(p.prev), spend: a?.spend ?? null, spendPrev: b?.spend ?? null, purchases: a?.purchases ?? null, value: a?.value ?? null };
   kpi.aov = kpi.orders ? kpi.sales / kpi.orders : null;
   kpi.cpo = kpi.spend != null && kpi.orders ? kpi.spend / kpi.orders : null;
   kpi.cpoPrev = kpi.spendPrev != null && kpi.ordersPrev ? kpi.spendPrev / kpi.ordersPrev : null;
-  const c = n.shop?.customers28d;
-  kpi.returning = c && c.new + c.returning ? c.returning / (c.new + c.returning) : null;
-  return { ...n, shop: n.shop ? { ...n.shop, days: done } : n.shop, kpi, hasAds: Boolean(lastWeek) };
-});
+  const mine = inside(all, now_);
+  const split = mine.length && mine.every((d) => d.new != null);
+  const c = split ? { new: total(mine, "new"), returning: total(mine, "returning"), label: p.label } : n.shop?.customers28d ? { ...n.shop.customers28d, label: "last 28 days" } : null;
+  const buyers = c && c.new + c.returning ? c : null;
+  kpi.returning = buyers ? buyers.returning / (buyers.new + buyers.returning) : null;
+  return { ...n, p, loaded, kpi, buyers, days: mine, chart: p.missing ? [] : around(all, p), hasAds: Boolean(n.ads?.days?.length || n.ads?.weeks?.length) };
+}
+
+const numbersFile = cache(() => readJson("numbers.json"));
+const total = (list, k) => list.reduce((a, d) => a + (Number(d[k]) || 0), 0);
+
+/** Ad spend in these days. A snapshot from before 2.2 only has weeks: then only whole weeks can be counted. */
+export function adsIn(ads, r) {
+  if (!ads || !r) return null;
+  let rows = null;
+  if (ads.days?.length) rows = ads.days[0].date <= r.from ? inside(ads.days, r) : null;
+  else {
+    const weeks = (ads.weeks || []).filter((w) => w.from >= r.from && w.to <= r.to);
+    if (weeks.reduce((a, w) => a + span(w.from, w.to), 0) === span(r.from, r.to)) rows = weeks;
+  }
+  return rows ? { spend: total(rows, "spend"), purchases: total(rows, "purchases"), value: total(rows, "value") } : null;
+}
+
+/** Lists that Claude counted per choice (top ads, landing pages). Own dates have no list of their own: then the 30 days. */
+export function listFor(periods, key, fallback) {
+  if (periods?.[key]) return { items: periods[key], exact: true };
+  return { items: periods?.["30d"] || fallback || [], exact: false };
+}
 
 // ---------- naming rules ----------
 

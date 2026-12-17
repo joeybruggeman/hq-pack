@@ -3,7 +3,9 @@ import { brand, needsYou } from "@/lib/hq";
 import { numbers, creatives, pages, money } from "@/lib/data";
 import { LIBRARY } from "@/lib/nav";
 import { PageHead, Empty, NeedsList, Status } from "@/components/ui";
-import { Kpis, Notes, Updated } from "@/components/numbers";
+import { Days, Kpis, Notes, Updated } from "@/components/numbers";
+import { Period } from "@/components/Period";
+import { choice, now } from "@/lib/today";
 import { Bars } from "@/components/Bars";
 import { Icon } from "@/components/Icon";
 
@@ -15,9 +17,9 @@ function hello(name) {
   return name ? `${part}, ${name}` : part;
 }
 
-export default function Today() {
+export default async function Today() {
   const b = brand();
-  const n = numbers();
+  const n = numbers(await choice(), now());
   const lib = creatives();
   const pg = pages();
   const cur = n?.currency || "EUR";
@@ -28,16 +30,19 @@ export default function Today() {
 
   return (
     <div className="stack">
-      <PageHead eyebrow={date} title={hello(b.owner)} sub={`Your numbers, your creatives and what waits for you at ${b.name}.`} />
+      <PageHead eyebrow={date} title={hello(b.owner)} sub={`Your numbers, your creatives and what waits for you at ${b.name}.`}>
+        {n ? <Period p={n.p} /> : null}
+      </PageHead>
 
       {n ? (
         <>
+          <Days p={n.p} when={n.updated} />
           <Kpis n={n} />
           <div className="cols wide-left">
-            <section className="panel">
-              <div className="panel-head"><b>Sales per day</b><Link href="/numbers" className="muted small">Numbers <Icon name="arrow" size={12} /></Link></div>
-              <Bars days={n.shop?.days} label="Sales per day" />
-            </section>
+            {n.chart.length ? <section className="panel">
+              <div className="panel-head"><b>Sales per day</b><Link href="/numbers" className="muted small">Performance <Icon name="arrow" size={12} /></Link></div>
+              <Bars days={n.chart} from={n.p.from} to={n.p.to} label="Sales per day" />
+            </section> : null}
             <Notes notes={n.notes} title="What changed" />
           </div>
           <Updated when={n.updated} sources={null} />

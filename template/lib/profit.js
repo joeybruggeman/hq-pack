@@ -1,4 +1,4 @@
-// The profit calculation, used by the Numbers, Profit page in the browser (so a changed cost shows its effect at once).
+// The profit calculation, used by the Performance, Profit page in the browser (so a changed cost shows its effect at once).
 // data/profit.json = what the shop and Meta say per day (skill hq-numbers). data/costs.json = what things cost the owner.
 // All costs are without VAT. Nothing is guessed: a cost nobody gave is left out and reported in `missing`.
 
@@ -56,7 +56,7 @@ export function profit(data, costs = {}) {
     const units = [...noCost.values()].reduce((a, b) => a + b, 0);
     missing.push({ key: "products", label: noCost.size === 1 ? "the cost of 1 product" : `the cost of ${noCost.size} products`, units, ids: [...noCost.keys()] });
   }
-  return { days, total: sum(days), last7: sum(days.slice(-7)), prev7: days.length >= 14 ? sum(days.slice(-14, -7)) : null, missing };
+  return { days, total: sum(days), missing };
 }
 
 export function sum(days) {

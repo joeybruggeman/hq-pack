@@ -1,5 +1,5 @@
-// A small bar chart in plain SVG: one bar per day, the last 7 days in the accent colour.
-export function Bars({ days, valueKey = "sales", height = 120, label }) {
+// A small bar chart in plain SVG: one bar per day, the days the owner picked in the accent colour.
+export function Bars({ days, from, to, valueKey = "sales", height = 120, label }) {
   if (!days?.length) return null;
   const max = Math.max(...days.map((d) => d[valueKey] || 0), 1);
   const w = 100 / days.length;
@@ -8,7 +8,7 @@ export function Bars({ days, valueKey = "sales", height = 120, label }) {
       <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" role="img">
         {days.map((d, i) => {
           const h = ((d[valueKey] || 0) / max) * (height - 4);
-          const recent = i >= days.length - 7;
+          const recent = from ? d.date >= from && d.date <= to : true;
           return (
             <rect key={d.date} x={i * w + w * 0.15} y={height - h} width={w * 0.7} height={h} rx="0.6" className={recent ? "bar recent" : "bar"}>
               <title>{`${d.date}: ${Math.round(d[valueKey])}`}</title>

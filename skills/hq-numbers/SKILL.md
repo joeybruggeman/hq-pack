@@ -17,13 +17,22 @@ The HQ website cannot call Claude's connectors itself. You read the data through
 
 Shop, through the Shopify connector's read-only GraphQL tool (ShopifyQL keeps the answer small; never pull order by order):
 
-- per day, last 28 days: `FROM sales SHOW orders, total_sales GROUP BY day SINCE -28d UNTIL today ORDER BY day`
-- new or returning: `FROM sales SHOW orders, net_sales GROUP BY new_or_returning_customer SINCE -28d UNTIL today`
+- per day, the last 90 days and today: `FROM sales SHOW orders, total_sales GROUP BY day SINCE -90d UNTIL today ORDER BY day LIMIT 200`
+- new or returning per day: `FROM sales SHOW orders GROUP BY day, new_or_returning_customer SINCE -90d UNTIL today ORDER BY day LIMIT 400`
+  (leave out the rows without a value)
+
+The first time you read all 90 days. After that read only the last 7 days and today, replace those rows in the file, and drop
+rows older than 90 days. The same goes for the ads, the profit and every other list with days.
 
 Ads, through the Meta Ads connector (`ads_get_ad_entities`, account from `meta_ad_account`):
 
-- `level: ad_account`, fields `amount_spent, omni_purchase, omni_purchase_values`, `date_preset: last_28d`, `time_increment: "7"`: the weeks;
-- `level: ad`, fields `name, amount_spent, omni_purchase`, `date_preset: last_7d`, `sort: amount_spent_descending`, `limit: 6`: where the money went.
+- `level: ad_account`, fields `amount_spent, omni_purchase, omni_purchase_values`, `time_range` from 90 days ago until today, `time_increment: "1"`: per day;
+- `level: ad`, fields `name, amount_spent, omni_purchase`, `sort: amount_spent_descending`, `limit: 8`: where the money went. Once per
+  choice of the date filter, with a `time_range`: `today`, `yesterday`, `7d`, `14d`, `30d` (full days, so they end yesterday) and `max`
+  (all days in the file). Skip ads that spent nothing.
+
+The file always holds today as the last day. The app knows from `updated` that this day is not over: it shows it only under
+Today and counts full days everywhere else. Write `updated` in the time of the shop.
 
 Write `data/numbers.json`:
 
@@ -32,14 +41,14 @@ Write `data/numbers.json`:
   "updated": "2026-12-09T07:00",
   "currency": "EUR",
   "sources": { "shop": "Shopify, official connector (read-only)", "ads": "Meta ads, official connector (read-only)" },
-  "shop": { "days": [{ "date": "2026-12-08", "orders": 7, "sales": 708.8 }], "customers28d": { "new": 520, "returning": 91 }, "note": "Sales include VAT, as Shopify reports them." },
-  "ads": { "account": "<name>", "weeks": [{ "from": "2026-12-02", "to": "2026-12-08", "spend": 2808.33, "purchases": 46, "value": 3930.65 }],
-           "topAds": { "window": "last 7 days", "items": [{ "name": "<ad name>", "spend": 580.77, "purchases": 16 }] } },
+  "shop": { "days": [{ "date": "2026-12-08", "orders": 7, "sales": 708.8, "new": 7, "returning": 0 }], "note": "Sales include VAT, as Shopify reports them." },
+  "ads": { "account": "<name>", "days": [{ "date": "2026-12-08", "spend": 406.24, "purchases": 4, "value": 523.9 }],
+           "top": { "today": [], "yesterday": [], "7d": [{ "name": "<ad name>", "spend": 580.77, "purchases": 16 }], "14d": [], "30d": [], "max": [] } },
   "notes": [{ "text": "One plain sentence about what changed and why it matters.", "source": "Shopify" }]
 }
 ```
 
-`notes`: 3 to 5 sentences the owner would want to hear from a sharp assistant: what moved, the biggest cost, the best and worst ad, anything odd (a day with bulk orders, a drop after a sale). Only from these numbers. Cost per order is ad spend divided by **shop** orders, never Meta's own purchase count. Leave out `ads` when there are no ads.
+`notes` are about the last 7 full days against the 7 before, and say so. 3 to 5 sentences the owner would want to hear from a sharp assistant: what moved, the biggest cost, the best and worst ad, anything odd (a day with bulk orders, a drop after a sale). Only from these numbers. Cost per order is ad spend divided by **shop** orders, never Meta's own purchase count. Leave out `ads` when there are no ads.
 
 ## 3. Landing pages (daily, with the numbers)
 
@@ -62,13 +71,17 @@ Write `data/pages.json`:
 
 ```json
 {
-  "updated": "2026-12-15T07:00", "window": "Last 30 days", "currency": "EUR",
+  "updated": "2026-12-15T07:00", "window": "Last 30 days", "from": "2026-11-15", "currency": "EUR",
   "sources": "Shopify and Meta ads, official connectors (read-only)",
   "items": [{ "path": "/pages/kids-mess", "name": "Kids mess page", "url": "https://shop.com/pages/kids-mess",
               "sessions": 1820, "orders": 41, "revenue": 1302.5, "spend": 640.2, "clicks": 2210,
-              "creatives": [{ "code": "c014", "sessions": 610, "orders": 17 }] }]
+              "creatives": [{ "code": "c014", "sessions": 610, "orders": 17 }] }],
+  "periods": { "today": [], "yesterday": [], "7d": [], "14d": [], "30d": [] }
 }
 ```
+
+`items` is the last 30 full days and `from` its first day. `periods` holds the same kind of list for each choice of the date filter:
+count them from the same visits and orders (add `day` to the GROUP BY of the visits), and ask Meta once per choice for the spend.
 
 Page names come from `data/conventions.json` (pages) when the path matches; otherwise use the path. Only pages with ad
 traffic or orders from ads. Then update `perf.sessions` and `perf.orders` per creative in `data/creatives.json`.
@@ -84,11 +97,11 @@ there are wholesale or draft orders, ask: "I see N draft or wholesale orders. Le
 and ads earn?" On yes, add `WHERE sales_channel NOT IN ('Draft Orders', ...)` to both queries below, write the names in
 `exclude_channels` in `data/costs.json`, and use that every time.
 
-Shop, through the Shopify connector's read-only GraphQL tool. The last 28 full days, never today (its ad spend is not complete):
+Shop, through the Shopify connector's read-only GraphQL tool. The last 90 days and today (the app shows today only under Today):
 
-- per day: `FROM sales SHOW orders, total_sales, taxes GROUP BY day SINCE -28d UNTIL yesterday ORDER BY day`
-- units per day: `FROM sales SHOW quantity_ordered GROUP BY day, product_variant_id SINCE -7d UNTIL yesterday ORDER BY day LIMIT 1000`,
-  then `SINCE -14d UNTIL -7d`, and so on (`UNTIL -7d` stops the day before, so no day is missed or counted twice). Skip rows without a variant id. Exactly 1000 rows means it was cut off: take fewer days at a time.
+- per day: `FROM sales SHOW orders, total_sales, taxes GROUP BY day SINCE -90d UNTIL today ORDER BY day LIMIT 200`
+- units per day: `FROM sales SHOW quantity_ordered GROUP BY day, product_variant_id SINCE -7d UNTIL today ORDER BY day LIMIT 1000`,
+  then `SINCE -14d UNTIL -7d`, and so on until you have 90 days (`UNTIL -7d` stops the day before, so no day is missed or counted twice). Skip rows without a variant id. Exactly 1000 rows means it was cut off: take fewer days at a time.
 - the products that sold: `nodes(ids: ["gid://shopify/ProductVariant/<id>", ...]) { ... on ProductVariant { id title price product { title } inventoryItem { unitCost { amount } } } }`.
 
 Ads, through the Meta Ads connector: `level: ad_account`, field `amount_spent`, the same days, `time_increment: "1"`. If the
@@ -116,7 +129,7 @@ the title gets the variant name unless that is "Default Title".
   "products": { "52591220785489": 0.48 }, "monthly": [{ "name": "Apps", "amount": 120 }], "exclude_channels": ["Draft Orders"] }
 ```
 
-- **The first time:** push, then say: "Your Profit page is online, under Numbers. It asks what things cost you. Fill it in
+- **The first time:** push, then say: "Your Profit page is online, under Performance. It asks what things cost you. Fill it in
   there and click Copy for Claude, or just tell me here." If they tell you, ask one at a time: VAT (are your prices with
   VAT, which rate?), shipping per order, packaging, payment fee, then only the products without a cost, best sellers first.
 - **They paste the message from the page:** replace those fields in `data/costs.json` exactly as given (keep

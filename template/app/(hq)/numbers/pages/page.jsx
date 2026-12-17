@@ -1,10 +1,13 @@
-import { pages, money, pct } from "@/lib/data";
+import { listFor, pages, money, pct } from "@/lib/data";
+import { period } from "@/lib/period";
+import { choice, now } from "@/lib/today";
+import { Period } from "@/components/Period";
 import { PageHead, Empty } from "@/components/ui";
 import { Updated } from "@/components/numbers";
 
 export const metadata = { title: "Landing pages" };
 
-export default function LandingPages() {
+export default async function LandingPages() {
   const d = pages();
   if (!d || !d.items?.length) {
     return (
@@ -18,10 +21,19 @@ export default function LandingPages() {
     );
   }
   const cur = d.currency || "EUR";
-  const items = [...d.items].sort((a, b) => (b.revenue || 0) - (a.revenue || 0));
+  // Pages are counted per choice, not per day. Without a list for this choice the page says so and shows its 30 days.
+  const t = now();
+  const loaded = String(d.updated || t).slice(0, 10);
+  const first = d.from || null;
+  const filled = first ? Array.from({ length: Math.round((Date.parse(loaded) - Date.parse(first)) / 864e5) + 1 }, (_, i) => ({ date: new Date(Date.parse(first) + i * 864e5).toISOString().slice(0, 10) })) : [];
+  const p = period(await choice(), filled, loaded, t);
+  const list = p.missing ? { items: d.items, exact: false } : listFor(d.periods, p.key, d.items);
+  const label = list.exact ? p.label : (d.window || "Last 30 days").toLowerCase();
+  const items = [...list.items].sort((a, b) => (b.revenue || 0) - (a.revenue || 0));
   return (
     <div className="stack">
-      <PageHead title="Landing pages" sub={`${d.window || "Last 30 days"}. Visits and orders from your shop, spend from Meta.`} />
+      <PageHead title="Landing pages" sub="Visits and orders from your shop, spend from Meta.">{d.periods ? <Period p={p} /> : null}</PageHead>
+      <p className="period-line">{list.exact || !d.periods ? `${label[0].toUpperCase()}${label.slice(1)}.` : p.missing ? `No page numbers for ${p.label} yet. These are the last 30 days.` : "Pages are counted for the choices up to 30 days. These are the last 30 days."}</p>
       <section className="panel flush">
         <table className="table">
           <thead>
