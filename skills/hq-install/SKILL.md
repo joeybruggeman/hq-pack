@@ -26,7 +26,7 @@ Read this whole file before you say anything. Then follow the steps in order.
 ## Step 1: say hello
 
 - If your tools can rename this session, rename it to `HQ`.
-- Say hello in 3 short lines: what the next hour looks like (read your website, a few questions, put your HQ online, connect your shop and ads, start your creative library), and that they need their website address, about 10 minutes for two free accounts, and to know where their ad creatives are in Google Drive.
+- Say hello in 3 short lines: what the next hour looks like (read your website, a few questions, put your HQ online, connect your shop and ads, start your creative library), and that they need their website address, about 10 minutes for two free accounts (GitHub and Vercel, only if they do not have them yet), and to know where their ad creatives are in Google Drive.
 
 ## Step 2: check the tools
 
@@ -80,14 +80,22 @@ Then show a summary of at most 8 lines (who they sell to, what, the 3 claims you
 
 ## Step 6: put the HQ online
 
-Say: "Now we put your HQ online, behind a password, so it is on your phone. Two free accounts, about 10 minutes. You only click; I do the rest."
+**Look first, before you ask anything.** Check who is signed in on this computer: `gh auth status` and
+`npx --yes vercel@54.14.2 whoami < /dev/null` (an error means: not signed in).
 
-1. **GitHub account.** "Make a free GitHub account here: https://github.com/signup . Tell me when you are in." (Skip if they have one.)
-2. **Vercel account.** "Now go to https://vercel.com/signup , choose Hobby, and click **Continue with GitHub**. Tell me when you see your Vercel home page."
-3. **Connect GitHub on this computer.** Run `gh auth login --web --hostname github.com --git-protocol https`. It shows a one-time code and opens the browser. Tell them the code in one line and to click Authorize. Then `gh auth setup-git`.
+- **Both signed in:** say "You already have GitHub and Vercel on this computer (<GitHub name> and <Vercel name>). Shall I use these?" On yes, skip
+  the accounts and the sign-ins: only set the commit identity (end of part 3), then go to part 5. On no, go on as below.
+- **Otherwise ask once:** "Now we put your HQ online, behind a password, so it is on your phone. That needs two free accounts: GitHub keeps
+  the files, Vercel puts them online. Do you already have them?" Then do only what is missing. Never let them make a second account when they have one.
+
+Then say: "You only click; I do the rest."
+
+1. **GitHub account (only if they have none).** "Make a free GitHub account here: https://github.com/signup . Tell me when you are in."
+2. **Vercel account (only if they have none).** "Now go to https://vercel.com/signup , choose Hobby, and click **Continue with GitHub**. Tell me when you see your Vercel home page."
+3. **Connect GitHub on this computer (skip the sign-in if `gh auth status` already shows the right account).** Run `gh auth login --web --hostname github.com --git-protocol https`. It shows a one-time code and opens the browser. Tell them the code in one line and to click Authorize. Then `gh auth setup-git`.
    Then, in the HQ, set the commit identity to their GitHub account (Vercel blocks deploys from commits it cannot link to the account, and a fresh computer signs commits with its own name):
    `git config user.name "$(gh api user --jq '.name // .login')" && git config user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"`
-4. **Connect Vercel on this computer.** Run `npx --yes vercel@54.14.2 login`. It opens the browser; tell them to click Confirm (or log in with GitHub). Wait for "done".
+4. **Connect Vercel on this computer (skip if `whoami` already shows the right account).** Run `npx --yes vercel@54.14.2 login`. It opens the browser; tell them to click Confirm (or log in with GitHub). Wait for "done".
 5. **Password.** Ask: "Pick a password for your HQ (at least 8 characters). Only you need it." Do not repeat it. Write it to `<HQ>/.env.local` as `HQ_PASSWORD=...`.
 6. **Private repo.** Make a short slug from the business name (lowercase, letters and hyphens, e.g. `bloom-bakery`). Then in the HQ:
    `git add -A && git commit -m "My HQ" && gh repo create <slug>-hq --private --source . --remote origin --push`

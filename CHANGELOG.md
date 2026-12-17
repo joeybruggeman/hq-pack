@@ -4,6 +4,8 @@
 
 - **Conversion rate and visits** on Performance, next to sales, orders, ad spend and cost per order. With a chart per day.
 - Big amounts fit in their box on a phone.
+- The install first checks if you already have GitHub and Vercel, and skips what is there.
+- The install never loads numbers from another store than the one it is made for.
 - After this update, tell Claude "refresh my numbers" once, so it reads the visits of the last 90 days.
 
 ## 2.2.0 (December 2026)

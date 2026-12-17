@@ -9,7 +9,7 @@ The HQ website cannot call Claude's connectors itself. You read the data through
 
 ## 1. Connect (first time only)
 
-- **Shop (Shopify):** check the official Shopify connector is there (its `store_info` tool). If not: "In the Claude app: Settings, Connectors, find **Shopify**, click Connect and sign in to your store. Tell me when it says connected." Then call `store_info` and check the store name matches `hq/business.md`. Another shop system: use its official connector if Claude has one; otherwise skip the shop numbers and say so in one line.
+- **Shop (Shopify):** check the official Shopify connector is there (its `store_info` tool). If not: "In the Claude app: Settings, Connectors, find **Shopify**, click Connect and sign in to your store. Tell me when it says connected." Then call `store_info` and check the store name matches `hq/business.md`. If it is **another store**, stop: say "Claude is connected to <store>, not to this one. Connect this store in Settings, Connectors, or skip the shop for now?" Never load the numbers of another store into this HQ. Another shop system: use its official connector if Claude has one; otherwise skip the shop numbers and say so in one line.
 - **Ads (Meta):** check the official Meta Ads connector (its `ads_get_ad_accounts` tool). If not: "Settings, Connectors, **Meta Ads**, Connect, log in with Facebook and approve." Then list their ad accounts and ask which one is this business (if there is more than one). Write it in `hq/business.md` frontmatter as `meta_ad_account: <id>`.
 - No pasted keys, no developer apps. If the owner does not run Meta ads, skip it.
 
