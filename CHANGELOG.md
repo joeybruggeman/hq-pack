@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.2 (December 2026)
+
+- The Look page in the Brand book opens again, with your colours, your logo and your own fonts.
+
 ## 2.4.1 (December 2026)
 
 - More than one Shopify store? The install can switch to the right one.

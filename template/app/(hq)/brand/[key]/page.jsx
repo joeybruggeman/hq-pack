@@ -12,7 +12,7 @@ const SUB = {
   customers: "Who buys, why, and in their own words.",
   proof: "The only claims Claude may make. Nothing outside this list goes out.",
   voice: "How your brand sounds. Words you always and never use.",
-  look: "Your colours, fonts and logo. The HQ itself uses them too.",
+  look: "Your colours, fonts and logo. Claude uses them in everything it makes for you.",
   owner: "How you like to work. Claude reads this before every task.",
 };
 
@@ -38,8 +38,11 @@ export default async function BrandPage({ params }) {
       ["Background", b.background],
       ["Text", b.text],
     ];
+    const google = (f) => (f ? `https://fonts.googleapis.com/css2?family=${encodeURIComponent(f).replace(/%20/g, "+")}&display=swap` : "");
+    const family = (f, rest) => (f ? `"${f.replace(/["\\]/g, "")}", ${rest}` : rest);
     return (
       <div className="stack">
+        {[...new Set([b.headingFont, b.bodyFont])].filter(Boolean).map((f) => <link key={f} rel="stylesheet" href={google(f)} />)}
         <PageHead title="Look" sub={SUB.look} />
         <div className="swatch-row">
           {colours.map(([n, c]) => (
@@ -51,10 +54,10 @@ export default async function BrandPage({ params }) {
         </div>
         <div className="cols">
           <section className="panel">
-            <p className="eyebrow">Headings · {b.headingFont}</p>
-            <p className="specimen" style={{ fontFamily: "var(--heading-font)" }}>{b.tagline || b.name}</p>
-            <p className="eyebrow" style={{ marginTop: 18 }}>Body · {b.bodyFont}</p>
-            <p style={{ fontFamily: "var(--body-font)" }}>The quick brown fox jumps over the lazy dog. 0123456789</p>
+            <p className="eyebrow">Headings · {b.headingFont || "not set yet"}</p>
+            <p className="specimen" style={{ fontFamily: family(b.headingFont, "sans-serif") }}>{b.tagline || b.name}</p>
+            <p className="eyebrow" style={{ marginTop: 18 }}>Body · {b.bodyFont || "not set yet"}</p>
+            <p style={{ fontFamily: family(b.bodyFont, "sans-serif") }}>The quick brown fox jumps over the lazy dog. 0123456789</p>
           </section>
           <section className="panel logo-panel">
             <p className="eyebrow">Logo</p>

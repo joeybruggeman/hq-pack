@@ -74,6 +74,12 @@ export const brand = cache(() => {
     type: clean(biz.type),
     language: clean(biz.language),
     owner: clean(owner.name).replace(/\s*\(.*\)\s*$/, ""),
+    primary: color(look.primary, "#1F1F1F"),
+    accent: color(look.accent, "#8A8A8A"),
+    background: color(look.background, "#FFFFFF"),
+    text: color(look.text, "#1F1F1F"),
+    headingFont: clean(look.heading_font),
+    bodyFont: clean(look.body_font),
     // Trusted as written: public/ is not part of the server bundle online, so it cannot be checked there
     logo: !logo ? "" : /^https?:\/\//.test(logo) ? logo : logo.startsWith("/") ? logo : `/${logo}`,
   };
