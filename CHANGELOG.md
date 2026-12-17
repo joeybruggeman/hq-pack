@@ -3,6 +3,7 @@
 ## 2.4.2 (December 2026)
 
 - The Look page in the Brand book opens again, with your colours, your logo and your own fonts.
+- Your logo shows on the login page.
 
 ## 2.4.1 (December 2026)
 
