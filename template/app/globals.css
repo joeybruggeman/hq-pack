@@ -121,6 +121,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; text-decoration: none; display: flex; flex-direction: column; gap: 6px; transition: border-color .12s; }
 a.stat:hover { border-color: var(--line-strong); }
 .statn { font-family: var(--heading-font); font-size: 34px; font-weight: 600; line-height: 1; }
+@media (max-width: 480px) { .stat { padding: 16px 14px; } .statn { font-size: 27px; } }
 .stat.hot { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 
 .avatar { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: var(--heading-font); font-weight: 700; background: var(--primary); color: var(--on-primary); }
@@ -329,7 +330,7 @@ textarea:focus, select:focus, .login input:focus { outline: 2px solid color-mix(
 .split-a { background: color-mix(in srgb, var(--primary) 30%, var(--surface)); }
 .split-b { background: var(--accent); }
 .panel-head.pad { padding: 16px 16px 0; }
-.cols.even { grid-template-columns: 1fr 1fr; }
+@media (min-width: 981px) { .cols.even { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .comps { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
 .comp { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
 .comp-img { display: block; aspect-ratio: 16 / 11; overflow: hidden; background: var(--soft); border-bottom: 1px solid var(--line); }

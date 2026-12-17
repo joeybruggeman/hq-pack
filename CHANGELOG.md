@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0 (December 2026)
+
+- **Conversion rate and visits** on Performance, next to sales, orders, ad spend and cost per order. With a chart per day.
+- Big amounts fit in their box on a phone.
+- After this update, tell Claude "refresh my numbers" once, so it reads the visits of the last 90 days.
+
 ## 2.2.0 (December 2026)
 
 - **Date filter** on Today and on every Performance page: Today, Yesterday, 7, 14 or 30 days, Max (90 days) or your own dates.

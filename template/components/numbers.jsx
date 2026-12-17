@@ -22,9 +22,9 @@ export function Days({ p, when }) {
   return <p className="period-line">{p.n === 1 ? nice(p.from) : `${nice(p.from)} to ${nice(p.to)}`}{p.prev ? `, compared with ${p.prev.from === p.prev.to ? nice(p.prev.from) : `${nice(p.prev.from)} to ${nice(p.prev.to)}`}` : ""}</p>;
 }
 
-export function Tiles({ tiles, versus }) {
+export function Tiles({ tiles, versus, className = "stats" }) {
   return (
-    <div className="stats">
+    <div className={className}>
       {tiles.map((t) => {
         const inner = (
           <>
@@ -43,17 +43,29 @@ export function Tiles({ tiles, versus }) {
   );
 }
 
-export function Kpis({ n }) {
+export function Kpis({ n, extra = [], className }) {
   const k = n.kpi;
   const cur = n.currency || "EUR";
   if (n.p.missing) return null;
   const tiles = [
     { label: "Sales", value: money(k.sales, cur), d: change(k.sales, k.salesPrev), href: "/numbers" },
-    { label: "Orders", value: String(k.orders), d: change(k.orders, k.ordersPrev), sub: k.aov ? `${money(k.aov, cur, 2)} per order` : "", href: "/numbers" },
+    { label: "Orders", value: k.orders.toLocaleString("en-GB"), d: change(k.orders, k.ordersPrev), sub: k.aov ? `${money(k.aov, cur, 2)} per order` : "", href: "/numbers" },
   ];
   if (n.hasAds) tiles.push(...adTiles(n, "/numbers/ads"));
   else if (k.returning != null) tiles.push({ label: "Returning buyers", value: `${Math.round(k.returning * 100)}%`, sub: `of orders, ${n.buyers.label}`, href: "/numbers" });
-  return <Tiles tiles={tiles} versus={n.p.prev?.label} />;
+  // The extra tiles go after sales and orders, so the shop numbers stay together.
+  tiles.splice(2, 0, ...extra);
+  return <Tiles tiles={tiles} versus={n.p.prev?.label} className={className} />;
+}
+
+/** Performance, Shop: the numbers of Today, plus how many visits it took. */
+export function ShopKpis({ n }) {
+  const k = n.kpi;
+  const none = "refresh your numbers to see it";
+  return <Kpis n={n} className="stats three" extra={[
+    { label: "Conversion rate", value: k.conv == null ? "n/a" : `${k.conv.toFixed(1)}%`, d: change(k.conv, k.convPrev), sub: k.conv == null ? (k.visits === 0 ? "no visits" : none) : `${k.checkouts.toLocaleString("en-GB")} of ${k.visits.toLocaleString("en-GB")} visits` },
+    { label: "Visits", value: k.visits == null ? "n/a" : k.visits.toLocaleString("en-GB"), d: change(k.visits, k.visitsPrev), sub: k.visits == null ? none : "to your webshop" },
+  ]} />;
 }
 
 export function adTiles(n, href) {

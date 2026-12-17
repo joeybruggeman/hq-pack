@@ -20,6 +20,9 @@ Shop, through the Shopify connector's read-only GraphQL tool (ShopifyQL keeps th
 - per day, the last 90 days and today: `FROM sales SHOW orders, total_sales GROUP BY day SINCE -90d UNTIL today ORDER BY day LIMIT 200`
 - new or returning per day: `FROM sales SHOW orders GROUP BY day, new_or_returning_customer SINCE -90d UNTIL today ORDER BY day LIMIT 400`
   (leave out the rows without a value)
+- visits per day, for the conversion rate: `FROM sessions SHOW sessions, sessions_that_completed_checkout GROUP BY day SINCE -90d UNTIL today ORDER BY day LIMIT 200`
+  (write them as `sessions` and `checkouts`; the app divides the two. If a day in the file has no `sessions` yet, read all 90 days once.
+  If sessions are not allowed for this shop, leave both out: the page then shows no conversion rate)
 
 The first time you read all 90 days. After that read only the last 7 days and today, replace those rows in the file, and drop
 rows older than 90 days. The same goes for the ads, the profit and every other list with days.
@@ -41,7 +44,7 @@ Write `data/numbers.json`:
   "updated": "2026-12-09T07:00",
   "currency": "EUR",
   "sources": { "shop": "Shopify, official connector (read-only)", "ads": "Meta ads, official connector (read-only)" },
-  "shop": { "days": [{ "date": "2026-12-08", "orders": 7, "sales": 708.8, "new": 7, "returning": 0 }], "note": "Sales include VAT, as Shopify reports them." },
+  "shop": { "days": [{ "date": "2026-12-08", "orders": 7, "sales": 708.8, "new": 7, "returning": 0, "sessions": 234, "checkouts": 6 }], "note": "Sales include VAT, as Shopify reports them." },
   "ads": { "account": "<name>", "days": [{ "date": "2026-12-08", "spend": 406.24, "purchases": 4, "value": 523.9 }],
            "top": { "today": [], "yesterday": [], "7d": [{ "name": "<ad name>", "spend": 580.77, "purchases": 16 }], "14d": [], "30d": [], "max": [] } },
   "notes": [{ "text": "One plain sentence about what changed and why it matters.", "source": "Shopify" }]

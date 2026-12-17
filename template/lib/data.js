@@ -33,7 +33,13 @@ export function numbers(pick, now) {
   const c = split ? { new: total(mine, "new"), returning: total(mine, "returning"), label: p.label } : n.shop?.customers28d ? { ...n.shop.customers28d, label: "last 28 days" } : null;
   const buyers = c && c.new + c.returning ? c : null;
   kpi.returning = buyers ? buyers.returning / (buyers.new + buyers.returning) : null;
-  return { ...n, p, loaded, kpi, buyers, days: mine, chart: p.missing ? [] : around(all, p), hasAds: Boolean(n.ads?.days?.length || n.ads?.weeks?.length) };
+  // Conversion rate = visits that ended in an order ÷ visits, both as the shop counts them (since 2.3).
+  const visits = (r) => { const l = inside(all, r); return l.length && l.every((d) => d.sessions != null) ? { n: total(l, "sessions"), done: total(l, "checkouts") } : null; };
+  const v = visits(now_);
+  const vPrev = p.prev ? visits(p.prev) : null;
+  Object.assign(kpi, { visits: v?.n ?? null, visitsPrev: vPrev?.n ?? null, checkouts: v?.done ?? null, conv: v?.n ? (v.done / v.n) * 100 : null, convPrev: vPrev?.n ? (vPrev.done / vPrev.n) * 100 : null });
+  const chart = p.missing ? [] : around(all, p).map((d) => ({ ...d, conv: d.sessions ? ((d.checkouts || 0) / d.sessions) * 100 : 0 }));
+  return { ...n, p, loaded, kpi, buyers, days: mine, chart, hasVisits: all.some((d) => d.sessions != null), hasAds: Boolean(n.ads?.days?.length || n.ads?.weeks?.length) };
 }
 
 const numbersFile = cache(() => readJson("numbers.json"));
