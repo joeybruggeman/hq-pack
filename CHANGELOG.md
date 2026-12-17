@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.2 (December 2026)
+
+- On a wide screen the pages are now in the middle instead of on the left.
+- The 7 day numbers and the chart leave out the day that was not over yet when Claude loaded them, so they no longer look too low.
+
 ## 2.1.1 (December 2026)
 
 - The Profit page now includes yesterday. It stopped one day too early, and older weeks could miss a day.

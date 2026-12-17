@@ -15,7 +15,9 @@ export const numbers = cache(() => {
   const n = readJson("numbers.json");
   if (!n) return null;
   const days = n.shop?.days || [];
-  const done = days.length && days[days.length - 1].date === new Date().toISOString().slice(0, 10) ? days.slice(0, -1) : days;
+  // The day the numbers were loaded was not over yet: leave it out, so every figure and the chart use the same full days.
+  const loaded = String(n.updated || new Date().toISOString()).slice(0, 10);
+  const done = days.filter((d) => d.date < loaded);
   const sum = (list, k) => list.reduce((a, d) => a + (Number(d[k]) || 0), 0);
   const last7 = done.slice(-7);
   const prev7 = done.slice(-14, -7);
@@ -35,7 +37,7 @@ export const numbers = cache(() => {
   kpi.cpoPrev = kpi.spendPrev != null && kpi.ordersPrev ? kpi.spendPrev / kpi.ordersPrev : null;
   const c = n.shop?.customers28d;
   kpi.returning = c && c.new + c.returning ? c.returning / (c.new + c.returning) : null;
-  return { ...n, kpi, hasAds: Boolean(lastWeek) };
+  return { ...n, shop: n.shop ? { ...n.shop, days: done } : n.shop, kpi, hasAds: Boolean(lastWeek) };
 });
 
 // ---------- naming rules ----------
