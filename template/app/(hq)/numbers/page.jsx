@@ -1,6 +1,6 @@
 import { numbers, money } from "@/lib/data";
 import { PageHead, Empty } from "@/components/ui";
-import { Days, Kpis, Notes, ShopKpis, Updated } from "@/components/numbers";
+import { Days, Funnel, Kpis, Notes, ShopKpis, Updated } from "@/components/numbers";
 import { Period } from "@/components/Period";
 import { choice, now } from "@/lib/today";
 import { Bars } from "@/components/Bars";
@@ -24,7 +24,7 @@ export default async function Performance() {
   const salesPanel = days.length ? (
     <section className="panel">
       <div className="panel-head"><h2>Sales per day</h2><span className="muted small">{money(total, cur)} · {orders} {orders === 1 ? "order" : "orders"}, {p.label}</span></div>
-      <Bars days={n.chart} from={p.from} to={p.to} label="Sales per day" height={140} />
+      <Bars days={n.chart} from={p.from} to={p.to} tip={(d) => ({ value: money(d.sales, cur), sub: `${d.orders} ${d.orders === 1 ? "order" : "orders"}` })} label="Sales per day" height={140} />
       {n.shop?.note ? <p className="hint" style={{ marginTop: 10 }}>{n.shop.note}</p> : null}
     </section>
   ) : null;
@@ -50,14 +50,17 @@ export default async function Performance() {
             {days.length && n.kpi.conv != null ? (
               <section className="panel">
                 <div className="panel-head"><h2>Conversion rate per day</h2><span className="muted small">{n.kpi.conv.toFixed(1)}%, {p.label}</span></div>
-                <Bars days={n.chart} from={p.from} to={p.to} valueKey="conv" unit="%" label="Conversion rate per day" height={140} />
+                <Bars days={n.chart} from={p.from} to={p.to} valueKey="conv" tip={(d) => (d.sessions == null ? { value: "n/a" } : { value: `${d.conv.toFixed(1)}%`, sub: `${d.checkouts} of ${d.sessions} visits` })} label="Conversion rate per day" height={140} />
                 <p className="hint" style={{ marginTop: 10 }}>Visits that ended in an order, only in your webshop. One quiet day says little, look at a few weeks.</p>
               </section>
             ) : null}
           </div>
           <div className="cols even">
-            {buyersPanel}
-            <Notes notes={n.notes} title="What Claude sees" />
+            {n.funnel ? <Funnel steps={n.funnel} label={p.label} versus={p.prev?.label} /> : buyersPanel}
+            <div className="stack">
+              {n.funnel ? buyersPanel : null}
+              <Notes notes={n.notes} title="What Claude sees" />
+            </div>
           </div>
         </>
       ) : (

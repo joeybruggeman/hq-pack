@@ -41,7 +41,7 @@ export default async function Today() {
           <div className="cols wide-left">
             {n.chart.length ? <section className="panel">
               <div className="panel-head"><b>Sales per day</b><Link href="/numbers" className="muted small">Performance <Icon name="arrow" size={12} /></Link></div>
-              <Bars days={n.chart} from={n.p.from} to={n.p.to} label="Sales per day" />
+              <Bars days={n.chart} from={n.p.from} to={n.p.to} tip={(d) => ({ value: money(d.sales, cur), sub: `${d.orders} ${d.orders === 1 ? "order" : "orders"}` })} label="Sales per day" />
             </section> : null}
             <Notes notes={n.notes} title="What changed" />
           </div>

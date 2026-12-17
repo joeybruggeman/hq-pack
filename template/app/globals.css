@@ -319,6 +319,26 @@ textarea:focus, select:focus, .login input:focus { outline: 2px solid color-mix(
 .delta.bad, .bad-text { color: var(--bad); }
 .bars { margin: 0; }
 .bars svg { width: 100%; height: 130px; display: block; }
+.bars-plot { position: relative; }
+.tips { position: absolute; inset: 0; display: flex; }
+.tip { flex: 1; min-width: 0; position: relative; outline: none; cursor: default; }
+.tip:hover, .tip:focus { background: color-mix(in srgb, var(--primary) 7%, transparent); }
+.tip-box { display: none; position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 6; background: var(--primary); color: var(--surface); border-radius: 10px; padding: 8px 12px; white-space: nowrap; pointer-events: none; text-align: left; }
+.tip-box b { display: block; font-size: 16px; line-height: 1.2; }
+.tip-box small { font-size: 12px; opacity: .8; }
+.tip.l .tip-box { left: 0; transform: none; }
+.tip.r .tip-box { left: auto; right: 0; transform: none; }
+.tip:hover .tip-box, .tip:focus .tip-box { display: block; }
+.tips:hover .tip:focus:not(:hover) { background: none; }
+.tips:hover .tip:focus:not(:hover) .tip-box { display: none; }
+.funnel { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.funnel-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 15px; }
+.funnel-n { display: flex; gap: 10px; align-items: baseline; }
+.funnel-n b { font-size: 16px; }
+.funnel-n .muted { font-size: 13px; min-width: 42px; text-align: right; }
+.funnel-d { font-size: 13px; min-width: 52px; text-align: right; }
+.funnel-bar { height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--primary) 9%, var(--surface)); margin-top: 6px; overflow: hidden; }
+.funnel-bar i { display: block; height: 100%; min-width: 2px; border-radius: 4px; background: var(--primary); }
 .bars .bar { fill: color-mix(in srgb, var(--primary) 28%, var(--surface)); }
 .bars .bar.recent { fill: var(--primary); }
 .bars figcaption { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 6px; }

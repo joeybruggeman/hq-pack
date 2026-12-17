@@ -34,12 +34,20 @@ export function numbers(pick, now) {
   const buyers = c && c.new + c.returning ? c : null;
   kpi.returning = buyers ? buyers.returning / (buyers.new + buyers.returning) : null;
   // Conversion rate = visits that ended in an order ÷ visits, both as the shop counts them (since 2.3).
-  const visits = (r) => { const l = inside(all, r); return l.length && l.every((d) => d.sessions != null) ? { n: total(l, "sessions"), done: total(l, "checkouts") } : null; };
+  const visits = (r) => {
+    const l = inside(all, r);
+    if (!l.length || !l.every((d) => d.sessions != null)) return null;
+    const steps = l.every((d) => d.carts != null && d.reached != null);
+    return { n: total(l, "sessions"), done: total(l, "checkouts"), carts: steps ? total(l, "carts") : null, reached: steps ? total(l, "reached") : null };
+  };
   const v = visits(now_);
   const vPrev = p.prev ? visits(p.prev) : null;
   Object.assign(kpi, { visits: v?.n ?? null, visitsPrev: vPrev?.n ?? null, checkouts: v?.done ?? null, conv: v?.n ? (v.done / v.n) * 100 : null, convPrev: vPrev?.n ? (vPrev.done / vPrev.n) * 100 : null });
+  // The steps a visit goes through, each as a share of all visits (since 2.4).
+  const rate = (x, key) => (x?.n && x[key] != null ? (x[key] / x.n) * 100 : null);
+  const funnel = v?.n && v.carts != null ? [["Visits", "n"], ["Added to cart", "carts"], ["Reached checkout", "reached"], ["Finished checkout", "done"]].map(([label, key]) => ({ label, count: v[key], rate: rate(v, key), d: key === "n" ? change(v.n, vPrev?.n) : change(rate(v, key), rate(vPrev, key)) })) : null;
   const chart = p.missing ? [] : around(all, p).map((d) => ({ ...d, conv: d.sessions ? ((d.checkouts || 0) / d.sessions) * 100 : 0 }));
-  return { ...n, p, loaded, kpi, buyers, days: mine, chart, hasVisits: all.some((d) => d.sessions != null), hasAds: Boolean(n.ads?.days?.length || n.ads?.weeks?.length) };
+  return { ...n, p, loaded, kpi, buyers, days: mine, chart, funnel, hasVisits: all.some((d) => d.sessions != null), hasAds: Boolean(n.ads?.days?.length || n.ads?.weeks?.length) };
 }
 
 const numbersFile = cache(() => readJson("numbers.json"));

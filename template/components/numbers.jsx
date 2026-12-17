@@ -68,6 +68,29 @@ export function ShopKpis({ n }) {
   ]} />;
 }
 
+/** From visit to order, as Shopify counts the steps. */
+export function Funnel({ steps, label, versus }) {
+  if (!steps) return null;
+  const skip = steps[1].count < steps[2].count;
+  return (
+    <section className="panel">
+      <div className="panel-head"><h2>From visit to order</h2><span className="muted small">{label}</span></div>
+      <ol className="funnel">
+        {steps.map((s) => (
+          <li key={s.label}>
+            <div className="funnel-row">
+              <span>{s.label}</span>
+              <span className="funnel-n"><b>{s.rate.toFixed(s.rate === 100 ? 0 : 1)}%</b><span className="muted">{s.count.toLocaleString("en-GB")}</span><span className="funnel-d"><Delta pct={s.d} /></span></span>
+            </div>
+            <div className="funnel-bar"><i style={{ width: `${Math.min(100, s.rate)}%` }} /></div>
+          </li>
+        ))}
+      </ol>
+      <p className="hint" style={{ marginTop: 12 }}>Share of all visits to your webshop{versus ? `, the arrows compare with ${versus.startsWith("the ") ? "" : "the "}${versus}` : ""}.{skip ? " Some buyers go straight to the checkout without the cart, so the cart can be the lower one." : ""}</p>
+    </section>
+  );
+}
+
 export function adTiles(n, href) {
   const k = n.kpi;
   const cur = n.currency || "EUR";

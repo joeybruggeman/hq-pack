@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.0 (December 2026)
+
+- **From visit to order** on Performance: how many visits added to cart, reached the checkout and finished it, like in Shopify.
+- Point at a bar in any chart (or tap it) to see the number of that day.
+- Connecting Meta no longer lists all your ad accounts, it only asks about the one that matches.
+- After this update, tell Claude "refresh my numbers" once, so it reads the checkout steps of the last 90 days.
+
 ## 2.3.0 (December 2026)
 
 - **Conversion rate and visits** on Performance, next to sales, orders, ad spend and cost per order. With a chart per day.

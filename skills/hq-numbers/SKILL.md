@@ -10,7 +10,7 @@ The HQ website cannot call Claude's connectors itself. You read the data through
 ## 1. Connect (first time only)
 
 - **Shop (Shopify):** check the official Shopify connector is there (its `store_info` tool). If not: "In the Claude app: Settings, Connectors, find **Shopify**, click Connect and sign in to your store. Tell me when it says connected." Then call `store_info` and check the store name matches `hq/business.md`. If it is **another store**, stop: say "Claude is connected to <store>, not to this one. Connect this store in Settings, Connectors, or skip the shop for now?" Never load the numbers of another store into this HQ. Another shop system: use its official connector if Claude has one; otherwise skip the shop numbers and say so in one line.
-- **Ads (Meta):** check the official Meta Ads connector (its `ads_get_ad_accounts` tool). If not: "Settings, Connectors, **Meta Ads**, Connect, log in with Facebook and approve." Then list their ad accounts and ask which one is this business (if there is more than one). Write it in `hq/business.md` frontmatter as `meta_ad_account: <id>`.
+- **Ads (Meta):** check the official Meta Ads connector (its `ads_get_ad_accounts` tool). If not: "Settings, Connectors, **Meta Ads**, Connect, log in with Facebook and approve." Then read their ad accounts (all pages) and look for the one that matches this business by name. Found: "I found the ad account <name>. Is that the one?" Not found: ask for the name or number of the account. Never print the whole list: it can hold accounts of clients or other brands. Write it in `hq/business.md` frontmatter as `meta_ad_account: <id>`.
 - No pasted keys, no developer apps. If the owner does not run Meta ads, skip it.
 
 ## 2. Numbers (daily)
@@ -20,9 +20,9 @@ Shop, through the Shopify connector's read-only GraphQL tool (ShopifyQL keeps th
 - per day, the last 90 days and today: `FROM sales SHOW orders, total_sales GROUP BY day SINCE -90d UNTIL today ORDER BY day LIMIT 200`
 - new or returning per day: `FROM sales SHOW orders GROUP BY day, new_or_returning_customer SINCE -90d UNTIL today ORDER BY day LIMIT 400`
   (leave out the rows without a value)
-- visits per day, for the conversion rate: `FROM sessions SHOW sessions, sessions_that_completed_checkout GROUP BY day SINCE -90d UNTIL today ORDER BY day LIMIT 200`
-  (write them as `sessions` and `checkouts`; the app divides the two. If a day in the file has no `sessions` yet, read all 90 days once.
-  If sessions are not allowed for this shop, leave both out: the page then shows no conversion rate)
+- visits and checkout steps per day, for the conversion rate: `FROM sessions SHOW sessions, sessions_with_cart_additions, sessions_that_reached_checkout, sessions_that_completed_checkout GROUP BY day SINCE -90d UNTIL today ORDER BY day LIMIT 200`
+  (write them in this order as `sessions`, `carts`, `reached` and `checkouts`; the app works out the rates. If a day in the file has no `carts` yet, read all 90 days once.
+  If sessions are not allowed for this shop, leave all four out: the page then shows no conversion rate)
 
 The first time you read all 90 days. After that read only the last 7 days and today, replace those rows in the file, and drop
 rows older than 90 days. The same goes for the ads, the profit and every other list with days.
@@ -44,7 +44,7 @@ Write `data/numbers.json`:
   "updated": "2026-12-09T07:00",
   "currency": "EUR",
   "sources": { "shop": "Shopify, official connector (read-only)", "ads": "Meta ads, official connector (read-only)" },
-  "shop": { "days": [{ "date": "2026-12-08", "orders": 7, "sales": 708.8, "new": 7, "returning": 0, "sessions": 234, "checkouts": 6 }], "note": "Sales include VAT, as Shopify reports them." },
+  "shop": { "days": [{ "date": "2026-12-08", "orders": 7, "sales": 708.8, "new": 7, "returning": 0, "sessions": 234, "carts": 16, "reached": 11, "checkouts": 6 }], "note": "Sales include VAT, as Shopify reports them." },
   "ads": { "account": "<name>", "days": [{ "date": "2026-12-08", "spend": 406.24, "purchases": 4, "value": 523.9 }],
            "top": { "today": [], "yesterday": [], "7d": [{ "name": "<ad name>", "spend": 580.77, "purchases": 16 }], "14d": [], "30d": [], "max": [] } },
   "notes": [{ "text": "One plain sentence about what changed and why it matters.", "source": "Shopify" }]

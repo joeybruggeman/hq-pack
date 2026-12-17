@@ -3,6 +3,7 @@
 // database, so "save" copies one message for Claude, who writes data/costs.json. Until then the draft stays in this browser.
 import { useEffect, useMemo, useState } from "react";
 import { profit, num, unitCost } from "@/lib/profit";
+import { Tips } from "@/components/Bars";
 
 const DRAFT = "hq-costs-draft";
 const cents = (cur) => new Intl.NumberFormat("en-GB", { style: "currency", currency: cur, minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -45,17 +46,18 @@ function Days({ days, p, fmt }) {
   const w = 100 / days.length;
   return (
     <figure className="bars profit-days" aria-label="Profit per day">
+      <div className="bars-plot">
       <svg viewBox={`0 0 100 ${H}`} preserveAspectRatio="none" role="img">
         {days.map((d, i) => {
           const h = Math.max((Math.abs(d.profit) / span) * H, 0.8);
           return (
-            <rect key={d.date} x={i * w + w * 0.15} y={d.profit >= 0 ? zero - h : zero} width={w * 0.7} height={h} className={`bar ${d.profit >= 0 ? "up" : "down"}${d.date < p.from ? " off" : ""}`}>
-              <title>{`${d.date}: ${fmt.format(d.profit)}`}</title>
-            </rect>
+            <rect key={d.date} x={i * w + w * 0.15} y={d.profit >= 0 ? zero - h : zero} width={w * 0.7} height={h} className={`bar ${d.profit >= 0 ? "up" : "down"}${d.date < p.from ? " off" : ""}`} />
           );
         })}
         <line x1="0" x2="100" y1={zero} y2={zero} className="zero" vectorEffect="non-scaling-stroke" />
       </svg>
+      <Tips items={days.map((d) => ({ date: d.date, value: fmt.format(d.profit), sub: `${d.orders} ${d.orders === 1 ? "order" : "orders"}` }))} />
+      </div>
       <figcaption><span>{short(days[0].date)}</span><span>{short(days[days.length - 1].date)}</span></figcaption>
     </figure>
   );
