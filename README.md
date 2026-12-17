@@ -14,7 +14,7 @@ Open the Claude desktop app, go to Code, open an empty folder called `HQ`, and p
 ## What is in here
 
 - `skills/`: hq-install (day one), hq-numbers (shop, profit, ads and landing pages through Claude's official connectors),
-  hq-creatives (naming rules and the creative library from Google Drive), hq-build (extra pages for your business), hq-update (put changes online, get a new version).
+  hq-creatives (naming rules and the creative library from Google Drive), hq-moments (the moment bank from reviews, and angles), hq-build (extra pages for your business), hq-update (put changes online, get a new version).
 - `template/`: the starting point of every HQ.
 - `tools/`: small helper scripts the skills use.
 

@@ -11,6 +11,7 @@ const ROOT = process.cwd();
 export const BRAND_TABS = [
   { key: "business", label: "Business" },
   { key: "customers", label: "Customers" },
+  { key: "moments", label: "Moments" },
   { key: "proof", label: "Proof" },
   { key: "voice", label: "Voice" },
   { key: "look", label: "Look" },

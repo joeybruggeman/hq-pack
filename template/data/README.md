@@ -11,5 +11,6 @@ Snapshots Claude writes for the HQ app. Never edit by hand: ask Claude.
   (from the UTMs), next to Meta spend (skill `hq-numbers`).
 - `creatives.json`: the creative library: every ad creative with its code, tags, Drive link, preview and how it ran
   on Meta (skill `hq-creatives`). Previews live in `public/files/creatives/`.
+- `moments.json`: the moment bank: when buyers need the product, in their own words, from reviews (skill `hq-moments`).
 - `conventions.json`: the naming rules: brand code, products, angles, formats, hooks, and the pages ads point to.
   Every ad name and ad link is built from these (skill `hq-creatives`).

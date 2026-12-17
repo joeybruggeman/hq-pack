@@ -19,7 +19,7 @@ folder in Drive with the `hq-creatives` skill. Tell the owner in a few lines wha
 | Folder | What is in it | Who writes it |
 |---|---|---|
 | `hq/` | The base: business, customers, proof, voice, look, owner, log, needs-you | Claude (after the owner's yes) |
-| `data/` | `numbers.json`, `profit.json`, `costs.json`, `pages.json` (skill `hq-numbers`), `creatives.json`, `conventions.json` (skill `hq-creatives`) | Claude, with the skills. Never by hand |
+| `data/` | `numbers.json`, `profit.json`, `costs.json`, `pages.json` (skill `hq-numbers`), `creatives.json`, `conventions.json` (skill `hq-creatives`), `moments.json` (skill `hq-moments`) | Claude, with the skills. Never by hand |
 | `public/files/creatives/` | One small preview per creative (`<code>.jpg`). The originals stay in Google Drive | Claude (`hq-creatives`) |
 | `public/brand/` | Logo | Claude |
 | `app/(hq)/own/`, `data/own-*.json` | Pages built for this owner only. An update never touches them | Claude (`hq-build`) |
@@ -29,7 +29,8 @@ folder in Drive with the `hq-creatives` skill. Tell the owner in a few lines wha
 
 1. Read `hq/owner.md` (how the owner wants to work) and the last 30 lines of `hq/log.md` (what they kept and rejected, and why).
 2. Read the base files the task needs. A text task always needs `voice.md` and `proof.md`.
-3. For anything with ads: read `data/conventions.json`. Every ad name and ad link follows it.
+3. For angles, hooks, ads and landing pages: start from a moment in `data/moments.json` (skill `hq-moments`).
+4. For anything with ads: read `data/conventions.json`. Every ad name and ad link follows it.
 
 ## House rules
 

@@ -2,6 +2,7 @@
 
 ## 2.5.0 (December 2026)
 
+- **Moment bank** in your Brand book: the moments when people need your product, in their own words, from all your reviews. Tell Claude "build my moment bank", then "write 10 angles from my moments".
 - Notifications on your phone: yesterday's sales, orders and ad spend, after the daily refresh. Tell Claude "set up notifications for my HQ", then turn them on from Today (open your HQ from the home screen).
 
 ## 2.4.2 (December 2026)

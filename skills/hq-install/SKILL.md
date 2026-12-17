@@ -137,5 +137,6 @@ say "continue my creative library" later).
 - Commit and push everything (`git add -A && git commit -m "HQ installed" && git push`). Check the live HQ shows the creatives (wait a minute, then load `/creatives`).
 - Write `step 9 done` in `.hq-install`.
 - Offer the daily refresh (part 6 of `hq-numbers`).
+- Offer the moment bank once: "Shall I read all your reviews and make your moment bank? That is where your angles come from." On yes: part 1 of the `hq-moments` skill.
 - Close with at most 6 lines: the HQ link, the one number that surprised them most, how many creatives are in the library (and how many never ran), and: "Post a screenshot of your HQ in the group."
 - Tell them how to work from now on: "Open a session in this folder and talk to me. New creatives go in your HQ inbox folder in Drive. Want your HQ to do something extra, just ask: *add a page to my HQ for...* For proven ads and pages, and every skill, open the AI with Joey library."

@@ -30,7 +30,7 @@ The rules make every ad name and ad link readable later. Propose them, the owner
 
 - **brand**: short, capitals, no spaces (the shop name, shortened).
 - **products**: what they advertise, from the shop (Shopify connector) and `hq/business.md`. Keys short and lowercase.
-- **angles**: 5 to 9 reasons people buy, from `hq/customers.md` and their reviews. Key = one word (`kidsmess`). Plus
+- **angles**: 5 to 9 reasons people buy, from `data/moments.json` when it is there (skill `hq-moments`), otherwise `hq/customers.md` and their reviews. Key = one word (`kidsmess`). Plus
   `general` for ads without a clear angle.
 - **pages**: every page their ads send people to: landing pages `lp01`, `lp02`, ... and the product page `pdp`. Ask
   which pages they use; read their live Meta ads' links (Meta connector) to find the ones in use.

@@ -530,3 +530,19 @@ code { font-family: var(--mono); font-size: 12.5px; background: var(--soft); pad
 @media (max-width: 600px) { .notify { flex-wrap: wrap; align-items: flex-start; } .notify .pill-btn { width: 100%; justify-content: center; } }
 .notify-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; font-size: 13px; color: var(--muted); }
 .notify-foot button { background: none; border: 0; padding: 8px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; color: inherit; }
+
+/* ---------- moment bank ---------- */
+.moment { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 12px 36px; padding: 24px; }
+.moment-head h2 { font-size: 21px; font-weight: 600; text-wrap: balance; }
+.moment-head p { margin: 6px 0 12px; color: var(--muted); }
+.mq { margin: 0; }
+.mq blockquote { margin: 0; overflow-wrap: anywhere; }
+.mq.big blockquote { font-family: var(--heading-font); font-size: 20px; line-height: 1.4; }
+.mq-en { margin: 6px 0 0; font-size: 14px; color: var(--body); }
+.mq figcaption { margin-top: 6px; font-size: 13px; color: var(--muted); }
+.moment details { margin-top: 12px; }
+.moment summary { cursor: pointer; width: fit-content; padding: 6px 0; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.moment summary::-webkit-details-marker { display: none; }
+.moment details .mq { padding: 14px 0; border-top: 1px solid var(--line); }
+.moment details .mq:last-child { padding-bottom: 0; }
+@media (max-width: 760px) { .moment { grid-template-columns: 1fr; padding: 20px 18px; } .mq.big blockquote { font-size: 18px; } }

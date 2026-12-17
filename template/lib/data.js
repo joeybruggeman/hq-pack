@@ -50,6 +50,8 @@ export function numbers(pick, now) {
   return { ...n, p, loaded, kpi, buyers, days: mine, chart, funnel, hasVisits: all.some((d) => d.sessions != null), hasAds: Boolean(n.ads?.days?.length || n.ads?.weeks?.length) };
 }
 
+// Buyer moments with quotes from reviews (skill hq-moments).
+export const moments = cache(() => readJson("moments.json"));
 export const numbersFile = cache(() => readJson("numbers.json"));
 const total = (list, k) => list.reduce((a, d) => a + (Number(d[k]) || 0), 0);
 

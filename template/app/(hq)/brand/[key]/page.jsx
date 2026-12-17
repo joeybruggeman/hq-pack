@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { BRAND_TABS, baseFile, brand, brandSummary, renderMd, hasContent, onColor } from "@/lib/hq";
+import { moments } from "@/lib/data";
 import { PageHead, Empty } from "@/components/ui";
+import { Moments } from "@/components/Moments";
 
 export async function generateMetadata({ params }) {
   const { key } = await params;
@@ -10,6 +12,7 @@ export async function generateMetadata({ params }) {
 const SUB = {
   business: "What you sell, to whom, and how. Claude reads this first, every time.",
   customers: "Who buys, why, and in their own words.",
+  moments: "The seconds in a buyer's day where they need you, in their own words. Every angle starts here.",
   proof: "The only claims Claude may make. Nothing outside this list goes out.",
   voice: "How your brand sounds. Words you always and never use.",
   look: "Your colours, fonts and logo. Claude uses them in everything it makes for you.",
@@ -27,6 +30,7 @@ export default async function BrandPage({ params }) {
   const { key } = await params;
   const tab = BRAND_TABS.find((t) => t.key === key);
   if (!tab) notFound();
+  if (key === "moments") return <Moments bank={moments()} sub={SUB.moments} />;
   const file = baseFile(key);
   const b = brand();
   const filled = hasContent(file.content);
